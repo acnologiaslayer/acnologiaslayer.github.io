@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
  * header and becomes the nav logo.
  *
  * Pure CSS timing (see "Preloader" in index.css). It only shows when the
- * inline script in index.html adds `pl-run` to <html>: first visit in a
- * session, motion allowed, JavaScript on. Without that class it is
+ * inline script in index.html adds `pl-run` to <html>: every full page
+ * load, motion allowed, JavaScript on. Without that class it is
  * display:none, so crawlers and no-JS visitors get the page straight away.
  * This component just removes itself once the animation is over.
  */
