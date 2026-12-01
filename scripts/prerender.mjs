@@ -13,7 +13,7 @@
  *    canonical + meta refresh + JS redirect to the replacement article
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve, isAbsolute } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,10 +23,27 @@ const ssrDir = join(root, "dist-ssr");
 const HEAD_MARK = "<!--app-head-->";
 const HTML_MARK = "<!--app-html-->";
 
+// Each path segment must be a plain slug: letters, digits and hyphens, not
+// starting with a hyphen. This rejects "..", ".", empty segments and anything
+// with separators, so frontmatter cannot point a page outside its folder.
+const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
+
 function outFile(routePath) {
   // "/" -> dist/index.html, "/writing/x/" -> dist/writing/x/index.html
   const clean = routePath.replace(/^\/+|\/+$/g, "");
-  return join(distDir, clean, "index.html");
+  if (clean !== "") {
+    for (const seg of clean.split("/")) {
+      if (!SAFE_SEGMENT.test(seg)) {
+        throw new Error(`Unsafe route path "${routePath}": segment "${seg}" is not a plain slug`);
+      }
+    }
+  }
+  const file = resolve(distDir, clean, "index.html");
+  const rel = relative(distDir, file);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(`Route "${routePath}" resolves outside dist: ${file}`);
+  }
+  return file;
 }
 
 async function write(file, html) {
@@ -53,8 +70,10 @@ function redirectPage(toUrl, toPath) {
     <meta charset="UTF-8" />
     <title>Redirecting…</title>
     <link rel="canonical" href="${href}" />
-    <meta http-equiv="refresh" content="0; url=${href}" />
-    <script>location.replace(${JSON.stringify(toPath)} + location.hash);</script>
+    <script>location.replace(${JSON.stringify(toPath)} + location.search + location.hash);</script>
+    <!-- No-JavaScript fallback only. A static refresh cannot read the query
+         string, so the script above, which keeps it, handles every JS visitor. -->
+    <noscript><meta http-equiv="refresh" content="0; url=${href}" /></noscript>
   </head>
   <body>
     <p>This article has moved to <a href="${href}">${href}</a>.</p>

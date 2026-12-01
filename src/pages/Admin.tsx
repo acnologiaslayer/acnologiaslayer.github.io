@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { marked } from "marked";
 import { useSeo } from "../useSeo";
+import { adminSeo, articlePath, writingPath } from "../seo";
 import Logo from "../components/Logo";
 import {
   validateToken,
@@ -34,13 +35,8 @@ const EMPTY: ArticleFields = {
 };
 
 export default function Admin() {
-  useSeo({
-    title: "Admin — Mahir Musleh",
-    description: "Private article management.",
-    canonical: "https://arcma.dev/admin",
-    ogType: "website",
-    noindex: true,
-  });
+  // Same values as the prerendered /admin/ shell, so nothing changes on hydration.
+  useSeo(adminSeo());
 
   const [token, setTok] = useState<string | null>(getToken());
   const [login, setLogin] = useState<string | null>(null);
@@ -175,7 +171,7 @@ function AuthGate({
         </form>
 
         <div className="mt-6 text-center">
-          <Link to="/writing" className="text-sm text-muted transition-colors hover:text-fg">
+          <Link to={writingPath()} className="text-sm text-muted transition-colors hover:text-fg">
             Back to writing
           </Link>
         </div>
@@ -335,7 +331,7 @@ function Dashboard({
           </div>
           <div className="flex items-center gap-4 text-sm">
             {login && <span className="hidden text-muted sm:inline">@{login}</span>}
-            <Link to="/writing" className="text-muted transition-colors hover:text-fg">
+            <Link to={writingPath()} className="text-muted transition-colors hover:text-fg">
               View site
             </Link>
             <button onClick={onSignOut} className="text-muted transition-colors hover:text-fg">
@@ -383,7 +379,7 @@ function Dashboard({
                   </button>
                   <div className="flex shrink-0 items-center gap-2">
                     <a
-                      href={`/writing/${f.slug}`}
+                      href={articlePath(f.slug)}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted transition-colors hover:text-fg"
@@ -440,7 +436,7 @@ function Dashboard({
                     placeholder="Designing APIs That Survive Scale"
                   />
                 </Field>
-                <Field label="Slug" hint="URL: /writing/<slug>">
+                <Field label="Slug" hint="URL: /writing/<slug>/">
                   <input
                     value={effectiveSlug}
                     onChange={(e) => {
