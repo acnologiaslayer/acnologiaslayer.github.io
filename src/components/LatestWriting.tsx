@@ -1,73 +1,33 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { articles } from "../content";
-import { fadeUp, staggerContainer, viewportOnce } from "../motion";
-import { IconArrowUpRight, IconArrowRight } from "./icons";
-
-function formatDate(iso: string) {
-  return new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
+import { articlePath, writingPath } from "../seo";
 
 export default function LatestWriting() {
   const latest = articles.slice(0, 3);
   if (latest.length === 0) return null;
 
   return (
-    <section id="writing" className="relative mx-auto max-w-container px-6 py-28">
-      <div className="mb-14 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-accent">
-            <span className="h-px w-8 bg-accent" /> Writing
-          </p>
-          <h2 className="max-w-xl text-4xl font-bold tracking-tighter sm:text-5xl">
-            Notes on building software.
-          </h2>
-        </div>
-        <Link
-          to="/writing/"
-          data-cursor=""
-          className="group flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-fg"
-        >
-          All articles
-          <IconArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+    <section id="writing" className="mx-auto max-w-container px-5 pt-24 sm:px-10 sm:pt-32">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 className="font-wide text-[40px] font-black leading-[0.95] tracking-[-0.04em] sm:text-[64px]">Notes on building software.</h2>
+        <Link to={writingPath()} className="font-mono text-[13px] text-fg hover:text-accent">
+          All articles →
         </Link>
       </div>
-
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={viewportOnce}
-        className="grid gap-5 md:grid-cols-3"
-      >
+      <ul className="mt-10 border-t-[1.5px] border-fg">
         {latest.map((a) => (
-          <motion.div key={a.slug} variants={fadeUp}>
-            <Link
-              to={`/writing/${a.slug}/`}
-              data-cursor="Read"
-              className="group flex h-full flex-col rounded-3xl border border-border bg-surface p-7 transition-colors duration-300 hover:border-accent/40"
-            >
-              <div className="flex items-center gap-3 text-xs text-muted">
-                <time className="font-mono">{formatDate(a.date)}</time>
-                <span className="text-border">·</span>
-                <span>{a.readingTime} min</span>
-              </div>
-              <h3 className="mt-4 flex items-start gap-2 font-display text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-accent-glow">
+          <li key={a.slug} className="border-b border-border">
+            <Link to={articlePath(a.slug)} className="flex flex-wrap items-baseline gap-x-10 gap-y-1.5 py-6 text-fg hover:text-accent">
+              <span className="font-semiwide min-w-0 flex-[999_1_420px] text-[22px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[26px]">
                 {a.title}
-              </h3>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{a.description}</p>
-              <span className="mt-5 flex items-center gap-1.5 text-sm font-medium text-fg opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                Read article
-                <IconArrowUpRight size={16} />
+              </span>
+              <span className="flex-none font-mono text-[13px] text-muted">
+                {a.tags[0] ?? "Article"} · {a.date}
               </span>
             </Link>
-          </motion.div>
+          </li>
         ))}
-      </motion.div>
+      </ul>
     </section>
   );
 }

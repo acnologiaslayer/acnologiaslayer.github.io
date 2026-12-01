@@ -5,9 +5,9 @@
  */
 export function consoleTeaser() {
   if (typeof console === "undefined") return;
-  const brand = "color:#818CF8;font-weight:700;font-size:13px";
+  const brand = "color:#FF4F00;font-weight:700;font-size:13px";
   const dim = "color:#8A8A94;font-size:12px";
-  const accent = "color:#C4B5FD;font-weight:600;font-size:12px";
+  const accent = "color:#FF7A3D;font-weight:600;font-size:12px";
   try {
     console.log("%c✦ Mahir Musleh, Senior Solution Architect", brand);
     console.log("%cPoking around? Good instinct.", dim);

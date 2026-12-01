@@ -1,12 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+/* Self-hosted variable fonts (width + weight axes), bundled by Vite. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/geist-mono/index.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Light theme (default before the inline theme script runs) */
   :root {
+    color-scheme: light;
+    --c-bg: 250 250 248;
+    --c-surface: 239 239 234;
+    --c-elevated: 230 230 224;
+    --c-border: 220 220 214;
+    --c-muted: 94 94 90;
+    --c-fg: 11 11 12;
+    --c-accent: 255 79 0;
+    --c-accent-text: 194 58 0;
+  }
+  /* Dark theme */
+  :root.dark {
     color-scheme: dark;
+    --c-bg: 11 11 12;
+    --c-surface: 22 22 24;
+    --c-elevated: 32 32 35;
+    --c-border: 42 42 44;
+    --c-muted: 154 154 150;
+    --c-fg: 242 242 240;
+    --c-accent: 255 79 0;
+    --c-accent-text: 255 122 61;
   }
 
   * {
@@ -40,14 +63,12 @@
     @apply bg-accent/30 text-fg;
   }
 
-  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    a, button, [data-cursor] {
-      cursor: none;
-    }
-  }
-
   h1, h2, h3, h4 {
     @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-accent));
+    outline-offset: 3px;
   }
 
   ::-webkit-scrollbar {
@@ -65,34 +86,16 @@
 }
 
 @layer utilities {
-  .text-gradient {
-    @apply bg-gradient-to-br from-fg via-fg to-muted bg-clip-text text-transparent;
-  }
-  .accent-gradient {
-    background-image: linear-gradient(120deg, #818CF8, #6366F1, #A855F7);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+  /* Expanded widths of Archivo for loud headlines */
+  .font-wide { font-stretch: 125%; }
+  .font-semiwide { font-stretch: 112%; }
+  /* Legacy effect classes, now flat so older markup stays on-brand */
+  .text-gradient, .accent-gradient { color: rgb(var(--c-accent)); }
   .glass {
-    @apply bg-white/[0.03] backdrop-blur-xl border border-white/[0.06];
+    background-color: rgb(var(--c-bg) / 0.92);
+    border: 1px solid rgb(var(--c-border));
   }
-  /*
-   * Cheap ambient glow: a pre-blurred radial gradient instead of a CSS
-   * blur() filter. Filters on large elements blow past mobile GPU texture
-   * limits and cause blank/black repaint on scroll; gradients are free.
-   */
-  .glow {
-    background-image: radial-gradient(
-      closest-side,
-      var(--glow-color, rgba(99, 102, 241, 0.35)),
-      transparent 100%
-    );
-  }
-  .noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
-  }
+  .glow, .noise { background-image: none; }
   /* Admin form inputs */
   .admin-input {
     @apply w-full rounded-xl border border-border bg-bg px-4 py-2.5 text-sm outline-none transition-colors;
@@ -147,19 +150,6 @@
   }
   .prose pre code {
     @apply border-0 bg-transparent p-0 text-fg/90;
-  }
-}
-
-/*
- * On touch / coarse-pointer devices, drop backdrop-blur (very expensive to
- * recomposite while scrolling). Keep the translucent background so the
- * glass elements still read correctly.
- */
-@media (hover: none), (pointer: coarse) {
-  .glass {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background-color: rgba(15, 15, 18, 0.85);
   }
 }
 
