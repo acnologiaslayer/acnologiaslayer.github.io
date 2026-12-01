@@ -19,6 +19,18 @@
         document.documentElement.classList.toggle("dark", t === "dark");
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute("content", t === "dark" ? "#0B0B0C" : "#FAFAF8");
+        // Intro: once per session, only when motion is allowed.
+        // Not on /admin (it has its own header). The session marker is
+        // written before the class is added, so a failed write means no
+        // intro rather than an intro on every page load.
+        try {
+          if (location.pathname.indexOf("/admin") !== 0 &&
+              !sessionStorage.getItem("arcma:intro") &&
+              !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            sessionStorage.setItem("arcma:intro", "1");
+            document.documentElement.classList.add("pl-run");
+          }
+        } catch (e) {}
       })();
     </script>
 
@@ -31,7 +43,9 @@
 
     <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Performance hints -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

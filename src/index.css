@@ -243,3 +243,54 @@
   ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   ::view-transition-new(root) { animation: arcma-circle 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
 }
+
+/* ------------------------------------------------------------------------
+ * Preloader (components/Preloader.tsx). Only rendered visibly when <html>
+ * has .pl-run (set by the inline script in index.html). ~2.4s, transform /
+ * opacity / clip only. The lockup starts centred and scaled, then lands on
+ * the header logo. Measured in the browser: the logo link is 122x32, at
+ * left 20px (40px from 640px, inside the 1240px container) and top 22px
+ * (23px from 640px), centred in the 44px header row below 16px padding.
+ * --------------------------------------------------------------------- */
+@property --pl-n { syntax: "<integer>"; initial-value: 0; inherits: false; }
+.pl { display: none; }
+.pl-run .pl { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: none;
+  animation: pl-done 0s linear 2.3s forwards; }
+.pl-panel { position: absolute; inset: 0; background: #0B0B0C; color: #F2F2F0; display: flex;
+  align-items: flex-end; justify-content: space-between; padding: 28px 20px;
+  animation: pl-done 0s linear 1.75s forwards; }
+.pl-meta { margin: 0; font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 12px; line-height: 1.7; color: #9A9A96; }
+.pl-count { margin: 0; font-weight: 900; font-size: clamp(64px, 14vw, 168px); line-height: 0.82; letter-spacing: -0.05em;
+  counter-reset: pl var(--pl-n); animation: pl-count 1.05s cubic-bezier(0.45, 0, 0.2, 1) 0.1s both; }
+.pl-count::after { content: counter(pl, decimal-leading-zero); }
+.pl-lock {
+  --pl-left: 20px; --pl-top: 22px; --pl-s: 2.2;
+  position: fixed; top: var(--pl-top); left: var(--pl-left); display: flex; align-items: center; gap: 10px;
+  font-weight: 900; font-size: 20px; line-height: 28px; letter-spacing: -0.025em; color: #F2F2F0;
+  transform-origin: 50% 50%;
+  animation: pl-fly 0.65s cubic-bezier(0.76, 0, 0.24, 1) 1.5s both;
+}
+.pl-word { display: inline-flex; overflow: hidden; }
+.pl-l { display: inline-block; animation: pl-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pl-arc { stroke-dasharray: 1; animation: arcma-draw 1s cubic-bezier(0.45, 0, 0.2, 1) 0.1s both; }
+.pl-dot { transform-box: fill-box; transform-origin: center; animation: arcma-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both; }
+/* orange flood from the dot: dot sits ~(-26,-11)px from the lockup centre, times the scale */
+.pl-flood { position: absolute; left: calc(50% - 26px * var(--pl-s, 2.2)); top: calc(50% - 11px * var(--pl-s, 2.2));
+  width: 10vmax; height: 10vmax; margin: -5vmax 0 0 -5vmax; border-radius: 50%; background: #FF4F00;
+  transform: scale(0); animation: pl-flood 0.4s cubic-bezier(0.7, 0, 0.84, 0) 1.3s forwards, pl-fade 0.3s ease 1.8s forwards; }
+@media (min-width: 640px) {
+  .pl-lock { --pl-left: calc(max(0px, (100% - 1240px) / 2) + 40px); --pl-top: 23px; --pl-s: 3; }
+  .pl-panel { padding: 40px; }
+  .pl-flood { --pl-s: 3; }
+}
+.pl-run .nav-logo { animation: arcma-fade 0.12s ease 2.12s both; }
+
+@keyframes pl-done { to { visibility: hidden; } }
+@keyframes pl-count { from { --pl-n: 0; } to { --pl-n: 100; } }
+@keyframes pl-rise { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+@keyframes pl-flood { to { transform: scale(30); } }
+@keyframes pl-fade { to { opacity: 0; } }
+@keyframes pl-fly {
+  from { transform: translate(calc(50vw - var(--pl-left) - 61px), calc(50vh - var(--pl-top) - 16px)) scale(var(--pl-s)); color: #F2F2F0; }
+  to { transform: none; color: rgb(var(--c-fg)); }
+}

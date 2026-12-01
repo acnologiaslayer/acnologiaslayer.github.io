@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <rect width="48" height="48" rx="12" fill="#0B0B0C"/>
-  <path d="M 10 40 A 30 30 0 0 1 40 10" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="40" cy="10" r="5.5" fill="#FF4F00"/>
+  <!-- arcma mark, no tile. Ink arc on light browser themes, light arc on
+       dark ones; the dot stays orange. Drawn thicker for 16px tabs. -->
+  <style>
+    .arc { stroke: #0B0B0C; }
+    @media (prefers-color-scheme: dark) { .arc { stroke: #F2F2F0; } }
+  </style>
+  <path class="arc" d="M 12 38 A 26 26 0 0 1 38 12" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="37" cy="13" r="7.5" fill="#FF4F00"/>
 </svg>
