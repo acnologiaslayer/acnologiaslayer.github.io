@@ -294,7 +294,7 @@
   width: 10vmax; height: 10vmax; margin: -5vmax 0 0 -5vmax; border-radius: 50%; background: #FF4F00;
   transform: scale(0); animation: pl-flood 0.4s cubic-bezier(0.7, 0, 0.84, 0) 1.3s forwards, pl-off 0.01s step-end 1.7s forwards; }
 .pl-fill { position: absolute; inset: 0; background: #FF4F00; opacity: 0;
-  animation: pl-on 0.01s step-end 1.7s forwards, pl-fade 0.3s ease 1.8s forwards; }
+  animation: pl-fill 0.4s linear 1.7s forwards; }
 @media (min-width: 640px) {
   .pl-lock { --pl-left: calc(max(0px, (100cqw - 1240px) / 2) + 40px); --pl-top: 23px; --pl-s: 3.4; }
   .pl-panel { padding: 40px; }
@@ -305,6 +305,8 @@
 @keyframes pl-done { to { visibility: hidden; } }
 @keyframes pl-roll { to { transform: translateY(calc(var(--pl-h) * -10)); } }
 @keyframes pl-on { to { opacity: 1; } }
+/* one animation, so no implicit keyframe: on at 1.7s, hold, ease out 1.8-2.1s */
+@keyframes pl-fill { 0%, 25% { opacity: 1; animation-timing-function: ease; } 100% { opacity: 0; } }
 @keyframes pl-off { to { opacity: 0; } }
 @keyframes pl-rise { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
 /* scaled again by the lockup (>= 2.5x), so the radius is >= 150vmax */
