@@ -37,11 +37,6 @@ export default function Navbar() {
     }
   };
 
-  const playGame = () => {
-    setOpen(false);
-    window.dispatchEvent(new Event("arcade:open"));
-  };
-
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-bg/95">
       <nav aria-label="Main" className="mx-auto flex max-w-container items-center justify-between gap-4 px-5 py-4 sm:px-10">
@@ -63,11 +58,6 @@ export default function Navbar() {
                 )}
               </li>
             ))}
-            <li>
-              <button type="button" onClick={playGame} className="text-fg transition-colors hover:text-accent-glow">
-                Ship it
-              </button>
-            </li>
           </ul>
           <ThemeToggle />
           <a
@@ -100,7 +90,7 @@ export default function Navbar() {
               )}
             </li>
           ))}
-          <li className="border-b border-border">
+          <li>
             <button
               type="button"
               onClick={() => {
@@ -111,9 +101,6 @@ export default function Navbar() {
             >
               Search &amp; commands
             </button>
-          </li>
-          <li>
-            <button type="button" onClick={playGame} className="block w-full py-4 text-left">Ship it</button>
           </li>
         </ul>
       )}

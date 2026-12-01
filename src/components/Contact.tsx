@@ -1,8 +1,19 @@
 import { profile } from "../data";
 import { scrollToId } from "../scrollTo";
+import { useRef } from "react";
 import Logo from "./Logo";
 
 export default function Contact() {
+  const taps = useRef<number[]>([]);
+  const onMarkTap = () => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 1500), now];
+    if (taps.current.length >= 5) {
+      taps.current = [];
+      window.dispatchEvent(new Event("arcade:open"));
+    }
+  };
+
   const linkedin = profile.socials.find((s) => s.label === "LinkedIn")?.href;
   const github = profile.socials.find((s) => s.label === "GitHub")?.href;
 
@@ -47,15 +58,16 @@ export default function Contact() {
 
       <footer className="mx-auto flex max-w-container flex-wrap items-center justify-between gap-4 px-5 pb-10 pt-12 font-mono text-[13px] text-muted sm:px-10">
         <span className="flex items-center gap-2.5">
-          <Logo size={22} />© {new Date().getFullYear()} {profile.displayName}
+          {/* Easter egg: five quick taps on this mark launch the hidden game.
+              Unlabelled on purpose; keyboard users have the Konami code. */}
+          <span onClick={onMarkTap} className="inline-flex">
+            <Logo size={22} />
+          </span>© {new Date().getFullYear()} {profile.displayName}
         </span>
         <span className="flex flex-wrap gap-5">
           {linkedin && <a href={linkedin} target="_blank" rel="noreferrer" className="hover:text-accent-glow">LinkedIn</a>}
           {github && <a href={github} target="_blank" rel="noreferrer" className="hover:text-accent-glow">GitHub</a>}
           <a href={`mailto:${profile.email}`} className="hover:text-accent-glow">Email</a>
-          <button type="button" onClick={() => window.dispatchEvent(new Event("arcade:open"))} className="hover:text-accent-glow">
-            Ship it
-          </button>
         </span>
       </footer>
     </>
