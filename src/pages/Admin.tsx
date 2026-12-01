@@ -4,6 +4,7 @@ import { marked } from "marked";
 import { useSeo } from "../useSeo";
 import { adminSeo, articlePath, writingPath } from "../seo";
 import Logo from "../components/Logo";
+import ThemeToggle from "../components/ThemeToggle";
 import {
   validateToken,
   getToken,
@@ -112,15 +113,16 @@ function AuthGate({
       <div
         aria-hidden
         className="glow pointer-events-none absolute left-1/2 top-1/3 h-72 w-[36rem] -translate-x-1/2 rounded-full"
-        style={{ ["--glow-color" as string]: "rgba(99,102,241,0.22)" }}
+        style={{ ["--glow-color" as string]: "transparent" }}
       />
       <div className="relative w-full max-w-md">
         <div className="mb-8 flex items-center gap-3">
           <Logo size={40} />
-          <div>
+          <div className="flex-1">
             <p className="font-display text-lg font-semibold">Writing Admin</p>
             <p className="text-sm text-muted">Sign in to manage articles</p>
           </div>
+          <ThemeToggle />
         </div>
 
         <form
@@ -337,6 +339,7 @@ function Dashboard({
             <button onClick={onSignOut} className="text-muted transition-colors hover:text-fg">
               Sign out
             </button>
+            <ThemeToggle />
           </div>
         </div>
       </header>

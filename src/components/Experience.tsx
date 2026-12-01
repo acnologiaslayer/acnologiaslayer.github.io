@@ -12,7 +12,7 @@ export default function Experience() {
   return (
     <section id="experience" className="mx-auto max-w-container px-5 pt-24 sm:px-10 sm:pt-32">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="font-wide text-[40px] font-black leading-[0.95] tracking-[-0.04em] sm:text-[64px]">Where I've made an impact.</h2>
+        <h2 className="reveal font-wide text-[40px] font-black leading-[0.95] tracking-[-0.04em] sm:text-[64px]">Where I've made an impact.</h2>
         <p className="max-w-[360px] leading-relaxed text-muted">A selection of the roles where I led architecture, teams and delivery.</p>
       </div>
 
@@ -22,7 +22,7 @@ export default function Experience() {
           const job = r.job!;
           const id = `impact-${k}`;
           return (
-            <div key={r.label} className="border-b border-border">
+            <div key={r.label} className="reveal border-b border-border">
               <button
                 type="button"
                 aria-expanded={on}
@@ -36,13 +36,13 @@ export default function Experience() {
                 <span className="ml-auto hidden text-right font-mono text-[13px] text-muted sm:inline">{job.company}</span>
                 <span
                   aria-hidden="true"
-                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-mono text-lg ${on ? "bg-accent text-[#0B0B0C]" : "border-[1.5px] border-fg"}`}
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-mono text-lg transition-transform duration-300 ${on ? "rotate-180 bg-accent text-[#0B0B0C]" : "border-[1.5px] border-fg"}`}
                 >
                   {on ? "−" : "+"}
                 </span>
               </button>
               {/* Always in the HTML for search engines; shown when open. */}
-              <div id={id} hidden={!on} className="pb-8">
+              <div id={id} hidden={!on} className="anim-swap pb-8">
                 <div className="flex flex-wrap gap-x-14 gap-y-4">
                   <p className="min-w-0 flex-[999_1_460px] text-xl font-semibold leading-snug sm:text-[22px]">{job.points[0]}</p>
                   <div className="min-w-0 flex-[1_1_300px]">
@@ -58,7 +58,7 @@ export default function Experience() {
                     </p>
                     {r.project && (
                       <Link to={casePath(r.project.slug)} className="mt-2.5 inline-block font-bold text-accent-glow hover:text-accent">
-                        Case study: {r.project.title} →
+                        Case study: {r.project.title} <span className="nudge">→</span>
                       </Link>
                     )}
                   </div>

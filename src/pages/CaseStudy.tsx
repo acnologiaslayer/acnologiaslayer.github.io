@@ -42,7 +42,7 @@ export default function CaseStudy() {
 
 
   return (
-    <div className="relative min-h-screen bg-bg text-fg">
+    <div className="page-in relative min-h-screen bg-bg text-fg">
       {/* top bar */}
       <Navbar />
 

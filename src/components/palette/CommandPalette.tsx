@@ -82,7 +82,7 @@ const COMMANDS: Cmd[] = [
     icon: I.link, run: (c) => { c.close(); window.open("https://github.com/acnologiaslayer", "_blank", "noreferrer"); },
   },
   {
-    id: "arcade", label: "Play Uplink", hint: "hidden arcade game", group: "Secrets", keywords: "game snake easter egg fun play arcade",
+    id: "arcade", label: "Ship it", hint: "hidden game", group: "Secrets", keywords: "game ship deploy launch easter egg fun play arcade",
     icon: I.game, run: (c) => { c.close(); window.dispatchEvent(new Event("arcade:open")); },
   },
   {

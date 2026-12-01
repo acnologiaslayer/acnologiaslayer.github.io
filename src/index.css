@@ -161,3 +161,72 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------------
+ * Motion. Only transform, opacity, clip-path and stroke offsets are
+ * animated, so everything stays on the compositor (cheap on phones).
+ * Scroll reveals use CSS scroll-driven animations: no JS on scroll, and
+ * browsers without support simply show the content. Everything is off when
+ * the visitor prefers reduced motion.
+ * --------------------------------------------------------------------- */
+@keyframes arcma-rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes arcma-swap {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes arcma-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes arcma-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes arcma-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@keyframes arcma-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(var(--c-accent) / 0.55); }
+  100% { box-shadow: 0 0 0 10px rgb(var(--c-accent) / 0); }
+}
+@keyframes arcma-sweep { to { background-size: 100% 0.09em; } }
+@keyframes arcma-circle {
+  from { clip-path: circle(0 at var(--tx, 100%) var(--ty, 0)); }
+  to { clip-path: circle(150vmax at var(--tx, 100%) var(--ty, 0)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-rise { animation: arcma-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0ms); }
+  .anim-fade { animation: arcma-fade 0.6s ease both; animation-delay: var(--d, 0ms); }
+  .anim-swap { animation: arcma-swap 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .page-in { animation: arcma-fade 0.45s ease both; }
+
+  .logo-arc { stroke-dasharray: 1; animation: arcma-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both; }
+  .logo-dot { transform-box: fill-box; transform-origin: center; animation: arcma-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both; }
+
+  .pulse-dot { animation: arcma-pulse 1.8s ease-out infinite; }
+
+  /* "reliable": an orange underline sweeps in after the headline lands */
+  .sweep {
+    background: linear-gradient(currentColor, currentColor) left 96% / 0% 0.09em no-repeat;
+    animation: arcma-sweep 0.7s cubic-bezier(0.65, 0, 0.35, 1) 1.15s forwards;
+  }
+
+  .lift { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, color 0.2s; }
+  @media (hover: hover) { .lift:hover { transform: translateY(-2px); } }
+  .lift:active { transform: scale(0.97); }
+  .nudge { display: inline-block; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+  @media (hover: hover) { a:hover .nudge, button:hover .nudge { transform: translateX(4px); } }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: arcma-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+
+  /* Theme switch: the new theme spreads in a circle from the toggle */
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: arcma-circle 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+}
