@@ -72,15 +72,18 @@ automatically on the next build. No code changes needed.
 ## Automated writing (twice a week)
 
 `.github/workflows/publish-article.yml` runs every Tuesday and Friday at 09:00
-UTC. It generates a new article in the site's voice, commits it, then builds
-and deploys the site. Your hand-written articles and the automated ones coexist
+UTC. It takes the next topic in `scripts/topics.md` that is not yet in
+`scripts/published-topics.json`, generates an article with Claude in the
+site's voice, commits it, then builds and deploys the site. If every provider
+fails, the run fails and GitHub emails you. Your hand-written articles and the automated ones coexist
 without any conflict.
 
 ### AI provider (free option available)
 
 The generator uses a provider chain, first that succeeds wins:
 
-1. **Anthropic** or **OpenAI**, if you set an API key (best quality, paid).
+1. **Anthropic (Claude)**, primary, if `ANTHROPIC_API_KEY` is set, then
+   **OpenAI** if `OPENAI_API_KEY` is set.
 2. **Google Gemini**, if you set `GEMINI_API_KEY` (free tier, recommended).
 3. **Pollinations** (free, no auth) as a last-resort fallback.
 
@@ -110,7 +113,7 @@ same way. Set `FREE_ONLY=1` to skip paid providers even when their keys exist.
 - Topics: `scripts/topics.md` (lines under `## Topics`)
 - Schedule / cadence: the `cron` in `publish-article.yml`
 - Model: `MODEL` (Anthropic/OpenAI) or `GEMINI_MODEL` (defaults:
-  `claude-3-5-sonnet` / `gpt-4o` / `gemini-2.0-flash`)
+  `claude-sonnet-5-5` / `gpt-4o-mini` / `gemini-flash-latest`)
 
 ### Review-before-publish (optional)
 

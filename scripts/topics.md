@@ -36,3 +36,11 @@ Onboarding engineers through your codebase conventions
 Backpressure and flow control in high-throughput systems
 Multi-tenancy patterns for SaaS backends
 Securing an API: the basics teams still miss
+The outbox pattern for reliable events
+Sagas: keeping data consistent across services
+Improving retrieval quality in RAG systems
+The modular monolith as a starting point
+Designing tools for LLM agents
+Canary releases and progressive delivery
+Secrets management done properly
+Designing for cloud cost from the start

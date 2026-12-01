@@ -71,7 +71,19 @@ async function existingArticles() {
   return out;
 }
 
-function pickTopic(topicsRaw, existing) {
+const LEDGER = join(__dirname, "published-topics.json");
+
+async function readLedger() {
+  try {
+    return JSON.parse(await readFile(LEDGER, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+function pickTopic(topicsRaw, existing, ledger) {
   // Only lines under the "## Topics" heading are real topics; everything
   // above is documentation prose.
   const markerMatch = /^##\s+Topics\s*$/m.exec(topicsRaw);
@@ -82,19 +94,15 @@ function pickTopic(topicsRaw, existing) {
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("#") && l.length > 12 && l.includes(" "));
-  const existingText = existing
-    .map((a) => `${a.slug} ${a.title}`.toLowerCase())
-    .join(" | ");
-  const words = (s) =>
-    s
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length > 4);
+  const done = new Set(Object.keys(ledger).map(norm));
+  const existingSlugs = new Set(existing.map((a) => a.slug));
   for (const t of topics) {
-    const key = words(t);
-    const overlap = key.filter((w) => existingText.includes(w)).length;
-    // Consider "already covered" only if most key words appear together.
-    if (overlap < Math.max(2, Math.ceil(key.length * 0.5))) return t;
+    // A topic is covered once the ledger maps it to an article that still
+    // exists. The ledger is the source of truth; fuzzy title matching let the
+    // same topic be published six times.
+    const slug = ledger[Object.keys(ledger).find((k) => norm(k) === norm(t))];
+    if (done.has(norm(t)) && slug && existingSlugs.has(slug)) continue;
+    return t;
   }
   return null; // exhausted -> caller asks the model for a fresh topic
 }
@@ -128,8 +136,8 @@ async function callAnthropic(prompt, model) {
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: model || "claude-3-5-sonnet-20241022",
-      max_tokens: 3000,
+      model: model || "claude-sonnet-5-5",
+      max_tokens: 4096,
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -241,8 +249,10 @@ async function main() {
   const topicsRaw = await readFile(join(__dirname, "topics.md"), "utf8");
   const existing = await existingArticles();
   const existingTitles = existing.map((a) => a.title).filter(Boolean);
+  const ledger = await readLedger();
 
-  let topic = pickTopic(topicsRaw, existing);
+  let topic = pickTopic(topicsRaw, existing, ledger);
+  const fromBacklog = Boolean(topic);
   if (!topic) {
     topic =
       "Propose and write about a fresh, specific software-architecture or AI-engineering topic not already covered above";
@@ -281,9 +291,12 @@ async function main() {
         break;
       }
       console.warn(`${name} returned unusable output; trying next provider.`);
+      console.warn(String(raw).slice(0, 300));
       article = null;
     } catch (e) {
       console.warn(`${name} failed: ${e.message}`);
+      if (raw) console.warn(String(raw).slice(0, 300));
+      raw = null;
       article = null;
     }
   }
@@ -292,10 +305,12 @@ async function main() {
     // No provider succeeded. Skip cleanly so the scheduled job stays green.
     // To guarantee generation, add ANTHROPIC_API_KEY or OPENAI_API_KEY as a
     // repo secret (see README).
-    console.log(
-      "No provider produced a valid article this run. Skipping without error."
-    );
-    return;
+    // Fail the run so GitHub emails you. A green-but-empty run is how the
+    // blog went quiet for two months without anyone noticing.
+    // Set ALLOW_SKIP=1 to restore the old silent-skip behaviour.
+    console.error("No provider produced a valid article this run.");
+    if (process.env.ALLOW_SKIP) return;
+    process.exit(1);
   }
 
   const slug = slugify(article.title);
@@ -329,6 +344,10 @@ ${body}
   const outPath = join(ARTICLES_DIR, `${slug}.md`);
   await writeFile(outPath, md);
   console.log(`Wrote ${outPath}`);
+  if (fromBacklog) {
+    ledger[topic] = slug;
+    await writeFile(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
+  }
 }
 
 main().catch((e) => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { getArticle, articles } from "../content";
+import { getArticle, articles, articleRedirects } from "../content";
 import { useSeo } from "../useSeo";
 import { expoOut } from "../motion";
 import { Magnetic } from "../components/primitives";
@@ -42,6 +42,12 @@ function formatDate(iso: string) {
 
 export default function ArticlePage() {
   const { slug } = useParams();
+  const redirectTo = slug ? articleRedirects[slug] : undefined;
+  if (redirectTo) return <Navigate to={`/writing/${redirectTo}`} replace />;
+  return <ArticleView slug={slug} />;
+}
+
+function ArticleView({ slug }: { slug: string | undefined }) {
   const article = getArticle(slug || "");
   const index = articles.findIndex((a) => a.slug === slug);
   const next = articles[(index + 1) % articles.length];

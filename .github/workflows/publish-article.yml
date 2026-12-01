@@ -7,10 +7,9 @@ name: Publish article
 # workflows (GitHub's loop protection), so this job deploys directly instead
 # of relying on the separate Deploy workflow.
 #
-# AI provider: the generator tries a configured key-based provider first
-# (Anthropic/OpenAI), then Gemini, then a free no-auth provider. If none
-# produces a valid article, the run skips cleanly instead of failing.
-# Add ANTHROPIC_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY as a repo secret.
+# AI provider: Claude (ANTHROPIC_API_KEY) is primary, then OpenAI, then Gemini,
+# then a free no-auth provider. If none produces a valid article, the run fails
+# so GitHub emails you.
 
 on:
   schedule:
@@ -59,10 +58,10 @@ jobs:
         id: commit
         if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
-          if [ -n "$(git status --porcelain src/content/articles)" ]; then
+          if [ -n "$(git status --porcelain src/content/articles scripts/published-topics.json)" ]; then
             git config user.name "Mahir Musleh"
             git config user.email "arc.mahir@gmail.com"
-            git add src/content/articles
+            git add src/content/articles scripts/published-topics.json
             NEW_FILE=$(git diff --cached --name-only --diff-filter=A | head -1)
             git commit -m "Publish article: ${NEW_FILE##*/}"
             git push
