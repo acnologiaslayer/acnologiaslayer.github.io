@@ -71,16 +71,19 @@ automatically on the next build. No code changes needed.
 
 ## Automated writing (twice a week)
 
-`.github/workflows/publish-article.yml` runs every Tuesday and Friday at 09:00
-UTC. It generates a new article in the site's voice, commits it, then builds
-and deploys the site. Your hand-written articles and the automated ones coexist
+New articles are written by a Claude scheduled task every Tuesday and Friday.
+It follows `scripts/tone-guide.md`, takes the next topic in `scripts/topics.md`
+not yet in `scripts/published-topics.json`, commits the article and updated
+ledger to `master`, and the Deploy workflow publishes it.
+`.github/workflows/publish-article.yml` is now a manual fallback only. Your hand-written articles and the automated ones coexist
 without any conflict.
 
 ### AI provider (free option available)
 
 The generator uses a provider chain, first that succeeds wins:
 
-1. **Anthropic** or **OpenAI**, if you set an API key (best quality, paid).
+1. **Anthropic (Claude)**, primary, if `ANTHROPIC_API_KEY` is set, then
+   **OpenAI** if `OPENAI_API_KEY` is set.
 2. **Google Gemini**, if you set `GEMINI_API_KEY` (free tier, recommended).
 3. **Pollinations** (free, no auth) as a last-resort fallback.
 
@@ -108,9 +111,9 @@ same way. Set `FREE_ONLY=1` to skip paid providers even when their keys exist.
 
 - Voice: `scripts/tone-guide.md`
 - Topics: `scripts/topics.md` (lines under `## Topics`)
-- Schedule / cadence: the `cron` in `publish-article.yml`
+- Schedule / cadence: the Claude scheduled task (claude.ai)
 - Model: `MODEL` (Anthropic/OpenAI) or `GEMINI_MODEL` (defaults:
-  `claude-3-5-sonnet` / `gpt-4o` / `gemini-2.0-flash`)
+  `claude-sonnet-5-5` / `gpt-4o-mini` / `gemini-flash-latest`)
 
 ### Review-before-publish (optional)
 
