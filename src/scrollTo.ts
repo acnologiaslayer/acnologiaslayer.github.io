@@ -14,11 +14,16 @@
 
 const NAV_OFFSET = 96; // fixed header height + breathing room
 
+// Only the latest jump may restore content-visibility; an earlier jump's
+// restore firing mid-scroll would change heights under the new scroll.
+let restoreTimer: number | undefined;
+
 export function scrollToId(id: string, smooth = true) {
   const target = id.replace(/^#/, "");
   const el = document.getElementById(target);
   if (!el) return;
 
+  window.clearTimeout(restoreTimer);
   const sections = Array.from(document.querySelectorAll<HTMLElement>("section"));
 
   // 1. Force full layout: make every section render its real height now.
@@ -38,5 +43,5 @@ export function scrollToId(id: string, smooth = true) {
   };
   // Smooth scrolls take a moment; wait past them before restoring so the
   // heights don't change mid-animation and shift the destination.
-  window.setTimeout(restore, smooth ? 700 : 50);
+  restoreTimer = window.setTimeout(restore, smooth ? 700 : 50);
 }

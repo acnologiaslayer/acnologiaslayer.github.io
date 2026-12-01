@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
 
 // Code-split: the game bundle only downloads once a visitor triggers it.
-const ArcadeGame = lazy(() => import("./ArcadeGame"));
+const ShipItGame = lazy(() => import("./ShipItGame"));
 
 const KONAMI = [
   "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
@@ -60,7 +60,7 @@ export default function ArcadeLauncher() {
     <AnimatePresence>
       {open && (
         <Suspense fallback={null}>
-          <ArcadeGame onClose={close} />
+          <ShipItGame onClose={close} />
         </Suspense>
       )}
     </AnimatePresence>

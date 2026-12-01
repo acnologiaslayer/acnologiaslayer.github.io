@@ -14,13 +14,13 @@ export default function Writing() {
   useSeo(writingSeo());
 
   return (
-    <div className="relative min-h-screen bg-bg text-fg">
+    <div className="page-in relative min-h-screen bg-bg text-fg">
       <Navbar />
 
       <section className="relative overflow-hidden px-6 pt-16 pb-10">
         <div className="relative mx-auto max-w-container">
           <p
-            className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-accent"
+            className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-accent-glow"
           >
             <span className="h-px w-8 bg-accent" /> Writing
           </p>

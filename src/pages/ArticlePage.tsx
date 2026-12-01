@@ -71,7 +71,7 @@ function ArticleView({ slug }: { slug: string | undefined }) {
   }
 
   return (
-    <div className="relative min-h-screen bg-bg text-fg">
+    <div className="page-in relative min-h-screen bg-bg text-fg">
       <Navbar />
 
       <article className="relative overflow-hidden px-6 pt-16 pb-16">
@@ -87,7 +87,7 @@ function ArticleView({ slug }: { slug: string | undefined }) {
           <div
             className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted"
           >
-            <time className="font-mono text-xs uppercase tracking-widest text-accent">
+            <time className="font-mono text-xs uppercase tracking-widest text-accent-glow">
               {formatDate(article.date)}
             </time>
             <span className="text-border">·</span>
