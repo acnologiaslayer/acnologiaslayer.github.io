@@ -14,11 +14,13 @@ export const profile = {
   ],
 };
 
-export const stats = [
+// Proof of work rather than tenure. Hero.tsx replaces the case-study and
+// article counts with the real totals from the content.
+export const stats: { value: string; label: string; href?: string }[] = [
   { value: "12+", label: "Years building" },
-  { value: "12", label: "Companies & teams" },
   { value: "8", label: "Teams led" },
-  { value: "20+", label: "Technologies" },
+  { value: "5", label: "Case studies", href: "#work" },
+  { value: "36", label: "Articles", href: "#writing" },
 ];
 
 export type CaseStudySection = { heading: string; body: string };
@@ -54,7 +56,7 @@ export const projects: Project[] = [
     description:
       "A command-line agent harness that routes each task to the model that fits it, scoring on complexity, cost, performance and intent rather than pinning the tool to a single provider.",
     tags: ["Python", "LLMs", "CLI", "Agents"],
-    accent: "#6366F1",
+    accent: "#FF4F00",
     role: "Engineering lead, sole author",
     timeline: "2026",
     link: {
@@ -85,7 +87,7 @@ export const projects: Project[] = [
     description:
       "Led a team designing and deploying advanced AI models for improved data interpretation, training and fine-tuning ML pipelines for accuracy and reliability at BoomersHub.",
     tags: ["Python", "LangChain", "LLMs", "Automation"],
-    accent: "#6366F1",
+    accent: "#FF4F00",
     featured: true,
     client: "BoomersHub LLC",
     role: "Technical Lead",
@@ -114,7 +116,7 @@ export const projects: Project[] = [
     description:
       "Architected strategic enterprise and internal products at ADN DigiNet, leading development teams through readiness, release cycles and deployment pipelines.",
     tags: ["NestJS", "PostgreSQL", "Docker", "AWS"],
-    accent: "#A855F7",
+    accent: "#FF4F00",
     featured: true,
     client: "ADN DigiNet Limited",
     role: "Software Architect",
@@ -143,7 +145,7 @@ export const projects: Project[] = [
     description:
       "Integrated multiple systems into seamless interoperability at Selise Digital Platforms, enforcing coding standards and optimising cloud resource usage.",
     tags: ["TypeScript", "Express.js", "CI/CD", "GCP"],
-    accent: "#22D3EE",
+    accent: "#FF4F00",
     client: "Selise Digital Platforms",
     role: "Senior Software Architect",
     timeline: "2025",
@@ -171,7 +173,7 @@ export const projects: Project[] = [
     description:
       "Designed and optimised a back-end application and API layer for an e-learning platform, enabling clean interaction with front-end clients.",
     tags: ["Node.js", "MongoDB", "REST APIs"],
-    accent: "#34D399",
+    accent: "#FF4F00",
     client: "RedOrange Media and Communications",
     role: "Database & API Development Expert",
     timeline: "2021",
@@ -386,7 +388,7 @@ export const services = [
     no: "01",
     icon: "compass",
     title: "Solution & Software Architecture",
-    body: "Scalable, future-proof system design, from requirement analysis to end-to-end architecture and deployment pipelines.",
+    body: "Scalable system design, from requirement analysis to end-to-end architecture and deployment pipelines.",
     deliverables: ["System design", "Cloud architecture", "Tech strategy"],
   },
   {
@@ -410,4 +412,28 @@ export const process = [
   { step: "02", icon: "layers", title: "Architect", body: "Design scalable, documented architecture for current and future needs." },
   { step: "03", icon: "code", title: "Build", body: "Deliver clean, standards-driven code with reviews and CI/CD." },
   { step: "04", icon: "rocket", title: "Deploy", body: "Ship to cloud, optimise resources and hand off with documentation." },
+];
+
+/*
+ * Core stack shown on the home page. The full lists (skillGroups) sit behind
+ * a "Show the full toolbox" button so the page does not read as keyword
+ * stuffing.
+ */
+export const coreStack = [
+  "TypeScript", "Python", "NestJS", "Express", "Django", "FastAPI", "React",
+  "Next.js", "PostgreSQL", "MongoDB", "Docker", "AWS", "GCP", "LangChain",
+];
+
+/*
+ * Experience on the home page: the last ~5 years, led by the work rather
+ * than tenure. Each entry points at a role in `experience` by company and
+ * labels it with a phrase from that role's own points. caseSlug links the
+ * matching case study when there is one.
+ */
+export const impact: { label: string; company: string; caseSlug?: string }[] = [
+  { label: "End-to-end architectural solutions", company: "Intelligent Machines" },
+  { label: "Seamless interoperability", company: "Selise Digital Platforms", caseSlug: "system-integration-interoperability" },
+  { label: "Advanced AI models", company: "BoomersHub LLC", caseSlug: "ai-data-interpretation-platform" },
+  { label: "A team of 8", company: "Spaceship Singapore" },
+  { label: "Strategic enterprise products", company: "ADN DigiNet Limited", caseSlug: "enterprise-platform-architecture" },
 ];

@@ -1,7 +1,5 @@
 import { Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import Cursor from "./components/Cursor";
-import ScrollProgress from "./components/ScrollProgress";
 import ArcadeLauncher from "./components/game/ArcadeLauncher";
 import PaletteLauncher from "./components/palette/PaletteLauncher";
 import Home from "./pages/Home";
@@ -15,8 +13,6 @@ const Admin = lazy(() => import("./pages/Admin"));
 export default function App() {
   return (
     <div className="relative min-h-screen bg-bg text-fg">
-      <Cursor />
-      <ScrollProgress />
       <ArcadeLauncher />
       <PaletteLauncher />
       <Routes>

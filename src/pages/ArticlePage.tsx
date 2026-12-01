@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import { getArticle, articles, articleRedirects } from "../content";
 import { useSeo } from "../useSeo";
 import { articleSeo } from "../seo";
-import { expoOut } from "../motion";
 import { Magnetic } from "../components/primitives";
 import { IconArrowUpRight } from "../components/icons";
-import Logo from "../components/Logo";
+import Navbar from "../components/Navbar";
 
 // Non-secret hint set by the admin panel when signed in (see src/admin/github.ts).
 // The token itself lives in sessionStorage and is never read here.
@@ -74,48 +72,19 @@ function ArticleView({ slug }: { slug: string | undefined }) {
 
   return (
     <div className="relative min-h-screen bg-bg text-fg">
-      <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-        <nav className="flex w-full max-w-container items-center justify-between rounded-full glass px-5 py-3">
-          <Link to="/" data-cursor="" className="group flex items-center gap-2.5 text-sm font-semibold">
-            <Logo size={30} />
-            <span className="hidden sm:inline">Mahir Musleh</span>
-          </Link>
-          <Link
-            to="/writing/"
-            data-cursor=""
-            className="flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M11 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            All writing
-          </Link>
+      <Navbar />
+
+      <article className="relative overflow-hidden px-6 pt-16 pb-16">
+        <div className="relative mx-auto max-w-3xl">
           {isAdmin && (
             <Link
               to={`/admin?edit=${slug}`}
-              data-cursor=""
-              className="flex items-center gap-1.5 rounded-full border border-accent/40 px-3 py-1.5 text-sm text-accent-glow transition-colors hover:bg-accent/10"
+              className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-accent/40 px-3 py-1.5 font-mono text-[13px] text-accent-glow transition-colors hover:bg-accent/10"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Edit
+              Edit this article
             </Link>
           )}
-        </nav>
-      </header>
-
-      <article className="relative overflow-hidden px-6 pt-40 pb-16">
-        <div
-          aria-hidden
-          className="glow pointer-events-none absolute left-1/2 top-10 h-64 w-[36rem] -translate-x-1/2 rounded-full"
-          style={{ ["--glow-color" as string]: "rgba(99,102,241,0.2)" }}
-        />
-        <div className="relative mx-auto max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: expoOut }}
+          <div
             className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted"
           >
             <time className="font-mono text-xs uppercase tracking-widest text-accent">
@@ -123,19 +92,13 @@ function ArticleView({ slug }: { slug: string | undefined }) {
             </time>
             <span className="text-border">·</span>
             <span>{article.readingTime} min read</span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: expoOut, delay: 0.05 }}
+          </div>
+          <h1
             className="text-3xl font-bold leading-[1.05] tracking-tighter sm:text-5xl"
           >
             {article.title}
-          </motion.h1>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
+          </h1>
+          <div
             className="mt-6 flex flex-wrap gap-2"
           >
             {article.tags.map((t) => (
@@ -143,12 +106,9 @@ function ArticleView({ slug }: { slug: string | undefined }) {
                 {t}
               </span>
             ))}
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: expoOut, delay: 0.2 }}
+          <div
             className="prose mt-12"
             dangerouslySetInnerHTML={{ __html: article.html }}
           />

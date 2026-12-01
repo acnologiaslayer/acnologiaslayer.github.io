@@ -1,13 +1,11 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import { projects } from "../data";
 import { useSeo } from "../useSeo";
 import { caseStudySeo } from "../seo";
-import { expoOut } from "../motion";
 import { Magnetic } from "../components/primitives";
 import { IconArrowUpRight, IconCheck } from "../components/icons";
-import Logo from "../components/Logo";
+import Navbar from "../components/Navbar";
 
 export default function CaseStudy() {
   const { slug } = useParams();
@@ -46,65 +44,36 @@ export default function CaseStudy() {
   return (
     <div className="relative min-h-screen bg-bg text-fg">
       {/* top bar */}
-      <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-        <nav className="flex w-full max-w-container items-center justify-between rounded-full glass px-5 py-3">
-          <Link to="/" data-cursor="" className="group flex items-center gap-2.5 text-sm font-semibold">
-            <Logo size={30} />
-            <span className="hidden sm:inline">Mahir Musleh</span>
-          </Link>
-          <Link
-            to="/#work"
-            data-cursor=""
-            className="flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M11 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            All work
-          </Link>
-        </nav>
-      </header>
+      <Navbar />
 
       {/* hero */}
-      <section className="relative overflow-hidden px-6 pt-40 pb-16">
+      <section className="relative overflow-hidden px-6 pt-16 pb-16">
         <div
           aria-hidden
           className="glow pointer-events-none absolute left-1/2 top-10 h-72 w-[40rem] -translate-x-1/2 rounded-full"
           style={{ ["--glow-color" as string]: `${project.accent}33` }}
         />
         <div className="relative mx-auto max-w-container">
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: expoOut }}
+          <p
             className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-widest"
-            style={{ color: project.accent }}
+            style={{ color: "rgb(var(--c-accent-text))" }}
           >
-            <span className="h-px w-8" style={{ backgroundColor: project.accent }} />
+            <span className="h-px w-8" style={{ backgroundColor: "rgb(var(--c-accent))" }} />
             {project.category} · {project.year}
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: expoOut, delay: 0.05 }}
+          </p>
+          <h1
             className="max-w-4xl text-4xl font-bold tracking-tighter sm:text-6xl"
           >
             {project.title}
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: expoOut, delay: 0.12 }}
+          </h1>
+          <p
             className="mt-6 max-w-2xl text-lg text-muted"
           >
             {project.summary}
-          </motion.p>
+          </p>
 
           {/* meta grid */}
-          <motion.dl
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: expoOut, delay: 0.2 }}
+          <dl
             className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border/50 sm:grid-cols-4"
           >
             {meta.map((m) => (
@@ -113,7 +82,7 @@ export default function CaseStudy() {
                 <dd className="mt-1.5 text-sm font-medium text-fg">{m.value}</dd>
               </div>
             ))}
-          </motion.dl>
+          </dl>
         </div>
       </section>
 
@@ -163,7 +132,7 @@ export default function CaseStudy() {
                   <li key={a} className="flex gap-3 leading-relaxed text-muted">
                     <span
                       className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: project.accent }}
+                      style={{ backgroundColor: "rgb(var(--c-accent))" }}
                     />
                     {a}
                   </li>
@@ -183,7 +152,7 @@ export default function CaseStudy() {
               <ul className="mt-5 space-y-3">
                 {project.outcomes.map((o) => (
                   <li key={o} className="flex gap-3 leading-relaxed text-fg/90">
-                    <IconCheck size={18} className="mt-0.5 shrink-0" style={{ color: project.accent }} />
+                    <IconCheck size={18} className="mt-0.5 shrink-0" style={{ color: "rgb(var(--c-accent-text))" }} />
                     {o}
                   </li>
                 ))}
