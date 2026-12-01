@@ -253,10 +253,14 @@
  * Centring uses container units on .pl (which excludes the scrollbar, unlike
  * vw) plus translate(-50%, -50%) of the lockup's own box, so it stays exact
  * whatever the lockup's rendered width. --pl-left must use cqw, not %:
- * inside translate() a % resolves against the lockup, not the viewport. The flood lives inside the lockup at
- * the dot, so it always starts from the dot.
+ * inside translate() a % resolves against the lockup, not the viewport.
+ * The flood lives inside the lockup at the dot, so it always starts from the
+ * dot; at 1.7s, once it covers the screen, the static .pl-fill takes over and
+ * is what fades, because the flood itself flies away with the lockup.
+ * The counter is an odometer of digit strips moved with transform (steps),
+ * not an animated custom property: that path repaints in every browser and
+ * keeps running on the compositor while the main thread is busy.
  * --------------------------------------------------------------------- */
-@property --pl-n { syntax: "<integer>"; initial-value: 0; inherits: false; }
 .pl { display: none; }
 .pl-run .pl { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: none; container-type: size;
   animation: pl-done 0s linear 2.3s forwards; }
@@ -264,9 +268,15 @@
   align-items: flex-end; justify-content: space-between; padding: 28px 20px;
   animation: pl-done 0s linear 1.75s forwards; }
 .pl-meta { margin: 0; font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 12px; line-height: 1.7; color: #9A9A96; }
-.pl-count { margin: 0; font-weight: 900; font-size: clamp(64px, 14vw, 168px); line-height: 0.82; letter-spacing: -0.05em;
-  counter-reset: pl var(--pl-n); animation: pl-count 1.05s cubic-bezier(0.45, 0, 0.2, 1) 0.1s both; }
-.pl-count::after { content: counter(pl, decimal-leading-zero); }
+.pl-count { --pl-h: 0.86em; margin: 0; display: flex; font-weight: 900; font-size: clamp(64px, 14vw, 168px);
+  line-height: var(--pl-h); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.pl-d { display: block; height: var(--pl-h); overflow: hidden; }
+.pl-strip { display: block; }
+.pl-strip > span { display: block; height: var(--pl-h); }
+/* 0.1s start, 1.05s run: ones roll 10x, tens once; both end on the trailing 0 */
+.pl-ones { animation: pl-roll 0.105s steps(10, end) 0.1s 10 both; }
+.pl-tens { animation: pl-roll 1.05s steps(10, end) 0.1s both; }
+.pl-d1 { opacity: 0; animation: pl-on 0.01s step-end 1.15s forwards; }
 .pl-lock {
   --pl-left: 20px; --pl-top: 22px; --pl-s: 2.5;
   position: fixed; top: var(--pl-top); left: var(--pl-left); display: flex; align-items: center; gap: 10px;
@@ -282,7 +292,9 @@
 /* orange flood from the dot: centre of the 32px mark's dot is (28px, 5.33px) */
 .pl-flood { position: absolute; left: 28px; top: calc(50% - 10.67px);
   width: 10vmax; height: 10vmax; margin: -5vmax 0 0 -5vmax; border-radius: 50%; background: #FF4F00;
-  transform: scale(0); animation: pl-flood 0.4s cubic-bezier(0.7, 0, 0.84, 0) 1.3s forwards, pl-fade 0.3s ease 1.8s forwards; }
+  transform: scale(0); animation: pl-flood 0.4s cubic-bezier(0.7, 0, 0.84, 0) 1.3s forwards, pl-off 0.01s step-end 1.7s forwards; }
+.pl-fill { position: absolute; inset: 0; background: #FF4F00; opacity: 0;
+  animation: pl-on 0.01s step-end 1.7s forwards, pl-fade 0.3s ease 1.8s forwards; }
 @media (min-width: 640px) {
   .pl-lock { --pl-left: calc(max(0px, (100cqw - 1240px) / 2) + 40px); --pl-top: 23px; --pl-s: 3.4; }
   .pl-panel { padding: 40px; }
@@ -291,7 +303,9 @@
 .pl-run .nav-logo { animation: arcma-fade 0.12s ease 2.12s both; }
 
 @keyframes pl-done { to { visibility: hidden; } }
-@keyframes pl-count { from { --pl-n: 0; } to { --pl-n: 100; } }
+@keyframes pl-roll { to { transform: translateY(calc(var(--pl-h) * -10)); } }
+@keyframes pl-on { to { opacity: 1; } }
+@keyframes pl-off { to { opacity: 0; } }
 @keyframes pl-rise { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
 /* scaled again by the lockup (>= 2.5x), so the radius is >= 150vmax */
 @keyframes pl-flood { to { transform: scale(12); } }

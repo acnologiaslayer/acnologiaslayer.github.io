@@ -14,6 +14,8 @@ import { useLocation } from "react-router-dom";
  */
 const DURATION_MS = 2350;
 
+const DIGITS = "01234567890".split("").map((d, i) => <span key={i}>{d}</span>);
+
 export default function Preloader() {
   const [gone, setGone] = useState(false);
   const { pathname } = useLocation();
@@ -50,8 +52,17 @@ export default function Preloader() {
           <br />
           Senior Solution Architect
         </p>
-        <p className="pl-count font-wide" />
+        {/* Odometer: digit strips moved with transform, so the count runs on
+            the compositor in every browser, even while the page boots. */}
+        <p className="pl-count font-wide">
+          <span className="pl-d pl-d1"><span className="pl-strip">1</span></span>
+          <span className="pl-d"><span className="pl-strip pl-tens">{DIGITS}</span></span>
+          <span className="pl-d"><span className="pl-strip pl-ones">{DIGITS}</span></span>
+        </p>
       </div>
+      {/* Full-screen orange that takes over from the flood once it covers the
+          screen, so the fade never shows the flood's moving edge. */}
+      <span className="pl-fill" />
       <div className="pl-lock font-wide">
         <span className="pl-flood" />
         <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
