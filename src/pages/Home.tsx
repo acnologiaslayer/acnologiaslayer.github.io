@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useSeo } from "../useSeo";
+import { homeSeo } from "../seo";
 import { scrollToId } from "../scrollTo";
 import Preloader from "../components/Preloader";
 import SocialRail from "../components/SocialRail";
@@ -17,13 +18,7 @@ export default function Home() {
   const [loaded, setLoaded] = useState(false);
   const location = useLocation();
 
-  useSeo({
-    title: "Mahir Musleh — Senior Solution Architect | Backend, Cloud & AI",
-    description:
-      "Mahir Musleh is a Senior Solution Architect with 12+ years building scalable backend systems, cloud infrastructure and AI/LLM platforms. Available for select projects and roles.",
-    canonical: "https://arcma.dev/",
-    ogType: "website",
-  });
+  useSeo(homeSeo());
 
   // Lock scroll while the preloader is up
   useEffect(() => {

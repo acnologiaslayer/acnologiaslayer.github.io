@@ -62,7 +62,7 @@ const COMMANDS: Cmd[] = [
   { id: "work", label: "Go to Work", group: "Navigate", keywords: "projects case study portfolio", icon: I.arrow, run: (c) => goSection("work", c) },
   { id: "services", label: "Go to Services", group: "Navigate", keywords: "offer help", icon: I.arrow, run: (c) => goSection("services", c) },
   { id: "experience", label: "Go to Experience", group: "Navigate", keywords: "career roles history", icon: I.arrow, run: (c) => goSection("experience", c) },
-  { id: "writing", label: "Go to Writing", group: "Navigate", keywords: "blog articles posts", icon: I.arrow, run: (c) => { c.close(); c.navigate("/writing"); } },
+  { id: "writing", label: "Go to Writing", group: "Navigate", keywords: "blog articles posts", icon: I.arrow, run: (c) => { c.close(); c.navigate("/writing/"); } },
   { id: "contact", label: "Go to Contact", group: "Navigate", keywords: "hire talk reach", icon: I.arrow, run: (c) => goSection("contact", c) },
   {
     id: "email", label: "Email Mahir", hint: profile.email, group: "Connect", keywords: "mail hire contact reach",

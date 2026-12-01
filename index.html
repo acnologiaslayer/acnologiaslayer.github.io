@@ -5,121 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#08080A" />
 
-    <!-- Primary meta -->
-    <title>Mahir Musleh — Senior Solution Architect | Backend, Cloud &amp; AI</title>
-    <meta
-      name="description"
-      content="Mahir Musleh is a Senior Solution Architect with 12+ years building scalable backend systems, cloud infrastructure and AI/LLM platforms. Available for select projects and roles."
-    />
-    <meta
-      name="keywords"
-      content="Mahir Musleh, Solution Architect, Software Architect, Backend Engineer, AI Engineer, LLM, LangChain, NestJS, System Architecture, Cloud, DevOps, Kubernetes, Dhaka, Bangladesh, hire developer, freelance architect"
-    />
     <meta name="author" content="Md. Mahir Musleh" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <link rel="canonical" href="https://arcma.dev/" />
+
+    <!-- Per-route title, description, canonical, Open Graph, Twitter and
+         JSON-LD are injected here at build time by scripts/prerender.mjs
+         (source of truth: src/seo.ts) and kept in sync by useSeo at runtime. -->
+    <!--app-head-->
 
     <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
-    <!-- Open Graph (home defaults; case-study routes update these in-place) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Mahir Musleh" />
-    <meta property="og:url" content="https://arcma.dev/" />
-    <meta property="og:title" content="Mahir Musleh — Senior Solution Architect" />
-    <meta
-      property="og:description"
-      content="12+ years architecting scalable backend, cloud and AI-driven platforms. Solution architecture, backend engineering and LLM systems."
-    />
-    <meta property="og:image" content="https://arcma.dev/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Mahir Musleh — Architect. Build. Scale." />
-    <meta property="og:locale" content="en_US" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Mahir Musleh — Senior Solution Architect" />
-    <meta
-      name="twitter:description"
-      content="12+ years architecting scalable backend, cloud and AI-driven platforms."
-    />
-    <meta name="twitter:image" content="https://arcma.dev/og-image.png" />
-    <meta name="twitter:image:alt" content="Mahir Musleh — Architect. Build. Scale." />
-
     <!-- Performance hints -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <!-- Structured data: Person -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Md. Mahir Musleh",
-        "alternateName": "Mahir Musleh",
-        "url": "https://arcma.dev/",
-        "image": "https://arcma.dev/og-image.png",
-        "jobTitle": "Senior Solution Architect",
-        "email": "mailto:arc.mahir@gmail.com",
-        "description": "Senior Solution Architect with 12+ years building scalable backend systems, cloud infrastructure and AI/LLM platforms.",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Dhaka",
-          "addressCountry": "Bangladesh"
-        },
-        "sameAs": [
-          "https://linkedin.com/in/mahir009",
-          "https://github.com/acnologiaslayer"
-        ],
-        "knowsAbout": [
-          "Solution Architecture",
-          "Software Architecture",
-          "Backend Engineering",
-          "API Design",
-          "Artificial Intelligence",
-          "Large Language Models",
-          "LangChain",
-          "Cloud Infrastructure",
-          "DevOps",
-          "Kubernetes",
-          "Microservices"
-        ],
-        "knowsLanguage": ["English", "Bengali"]
-      }
-    </script>
-
-    <!-- Structured data: Website -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Mahir Musleh — Portfolio",
-        "url": "https://arcma.dev/",
-        "author": { "@type": "Person", "name": "Md. Mahir Musleh" }
-      }
-    </script>
-
-    <script>
-      // GitHub Pages SPA: decode the redirected deep-link path from 404.html
-      (function () {
-        var l = window.location;
-        if (l.search[1] === "/") {
-          var decoded = l.search
-            .slice(1)
-            .split("&")
-            .map(function (s) {
-              return s.replace(/~and~/g, "&");
-            })
-            .join("?");
-          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
-        }
-      })();
-    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

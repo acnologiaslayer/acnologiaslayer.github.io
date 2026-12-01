@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getArticle, articles, articleRedirects } from "../content";
 import { useSeo } from "../useSeo";
+import { articleSeo } from "../seo";
 import { expoOut } from "../motion";
 import { Magnetic } from "../components/primitives";
 import { IconArrowUpRight } from "../components/icons";
@@ -22,9 +23,10 @@ function useIsAdmin() {
       return false;
     }
   };
-  const [isAdmin, setIsAdmin] = useState(read);
+  const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     const update = () => setIsAdmin(read());
+    update();
     window.addEventListener("focus", update);
     window.addEventListener("storage", update);
     return () => {
@@ -43,7 +45,7 @@ function formatDate(iso: string) {
 export default function ArticlePage() {
   const { slug } = useParams();
   const redirectTo = slug ? articleRedirects[slug] : undefined;
-  if (redirectTo) return <Navigate to={`/writing/${redirectTo}`} replace />;
+  if (redirectTo) return <Navigate to={`/writing/${redirectTo}/`} replace />;
   return <ArticleView slug={slug} />;
 }
 
@@ -57,35 +59,13 @@ function ArticleView({ slug }: { slug: string | undefined }) {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  const canonical = `https://arcma.dev/writing/${slug}`;
-  useSeo({
-    title: article ? `${article.title} | Mahir Musleh` : "Article not found",
-    description: article?.description || "",
-    canonical,
-    ogType: "article",
-    jsonLd: article
-      ? {
-          "@context": "https://schema.org",
-          "@type": "BlogPosting",
-          headline: article.title,
-          description: article.description,
-          datePublished: article.date,
-          dateModified: article.date,
-          url: canonical,
-          image: "https://arcma.dev/og-image.png",
-          keywords: article.tags.join(", "),
-          author: { "@type": "Person", name: "Md. Mahir Musleh", url: "https://arcma.dev/" },
-          publisher: { "@type": "Person", name: "Md. Mahir Musleh" },
-          mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
-        }
-      : undefined,
-  });
+  useSeo(articleSeo(article, slug));
 
   if (!article) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center">
         <p className="font-display text-2xl font-semibold">Article not found.</p>
-        <Link to="/writing" className="rounded-full bg-fg px-6 py-3 text-sm font-semibold text-bg">
+        <Link to="/writing/" className="rounded-full bg-fg px-6 py-3 text-sm font-semibold text-bg">
           All writing
         </Link>
       </div>
@@ -101,7 +81,7 @@ function ArticleView({ slug }: { slug: string | undefined }) {
             <span className="hidden sm:inline">Mahir Musleh</span>
           </Link>
           <Link
-            to="/writing"
+            to="/writing/"
             data-cursor=""
             className="flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
           >
@@ -180,7 +160,7 @@ function ArticleView({ slug }: { slug: string | undefined }) {
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-muted">Read next</p>
             <Link
-              to={`/writing/${next.slug}`}
+              to={`/writing/${next.slug}/`}
               data-cursor="Open"
               className="group mt-3 flex items-center gap-3 font-display text-xl font-semibold tracking-tight transition-colors hover:text-accent-glow sm:text-2xl"
             >
