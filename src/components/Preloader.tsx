@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 /*
  * Intro: the arc draws while the counter runs to 100, "arcma" rises in, the
@@ -6,8 +7,8 @@ import { useEffect, useState } from "react";
  * header and becomes the nav logo.
  *
  * Pure CSS timing (see "Preloader" in index.css). It only shows when the
- * inline script in index.html adds `pl-run` to <html>: first visit in a
- * session, motion allowed, JavaScript on. Without that class it is
+ * inline script in index.html adds `pl-run` to <html>: every full page
+ * load, motion allowed, JavaScript on. Without that class it is
  * display:none, so crawlers and no-JS visitors get the page straight away.
  * This component just removes itself once the animation is over.
  */
@@ -15,6 +16,15 @@ const DURATION_MS = 2350;
 
 export default function Preloader() {
   const [gone, setGone] = useState(false);
+  const { pathname } = useLocation();
+
+  // Navigating into /admin mid-intro (e.g. "Edit this article") ends it at once.
+  useEffect(() => {
+    if (pathname.startsWith("/admin")) {
+      document.documentElement.classList.remove("pl-run");
+      setGone(true);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     const root = document.documentElement;
