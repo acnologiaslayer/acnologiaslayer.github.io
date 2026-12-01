@@ -66,6 +66,17 @@ export const articles: Article[] = Object.entries(files)
   })
   .sort((a, b) => (a.date < b.date ? 1 : -1));
 
+// Removed duplicate articles -> the article that replaced them, so old links
+// and search results still land somewhere useful.
+export const articleRedirects: Record<string, string> = {
+  "choosing-sql-or-nosql-practical-considerations": "sql-vs-nosql-practical-choices-without-the-dogma",
+  "the-hidden-costs-of-microservices-architecture": "the-hidden-costs-of-adopting-microservices",
+  "hidden-costs-of-microservices-that-impact-your-team": "the-hidden-costs-of-adopting-microservices",
+  "the-unseen-costs-of-microservices-adoption": "the-hidden-costs-of-adopting-microservices",
+  "unseen-costs-of-microservices-the-real-price-to-pay": "the-hidden-costs-of-adopting-microservices",
+  "hidden-microservice-costs-you-didn-t-see": "the-hidden-costs-of-adopting-microservices",
+};
+
 export function getArticle(slug: string): Article | undefined {
   return articles.find((a) => a.slug === slug);
 }
