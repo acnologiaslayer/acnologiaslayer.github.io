@@ -1,0 +1,60 @@
+import { useEffect, useState } from "react";
+
+/*
+ * Intro: the arc draws while the counter runs to 100, "arcma" rises in, the
+ * dot pops and floods the screen orange, then the lockup flies into the
+ * header and becomes the nav logo.
+ *
+ * Pure CSS timing (see "Preloader" in index.css). It only shows when the
+ * inline script in index.html adds `pl-run` to <html>: first visit in a
+ * session, motion allowed, JavaScript on. Without that class it is
+ * display:none, so crawlers and no-JS visitors get the page straight away.
+ * This component just removes itself once the animation is over.
+ */
+const DURATION_MS = 2350;
+
+export default function Preloader() {
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!root.classList.contains("pl-run")) {
+      setGone(true);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      root.classList.remove("pl-run");
+      setGone(true);
+    }, DURATION_MS);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  if (gone) return null;
+
+  return (
+    <div className="pl" aria-hidden="true">
+      <div className="pl-panel">
+        <p className="pl-meta">
+          Mahir Musleh
+          <br />
+          Senior Solution Architect
+        </p>
+        <p className="pl-count font-wide" />
+      </div>
+      <span className="pl-flood" />
+      <div className="pl-lock font-wide">
+        <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+          <path className="pl-arc" d="M 8 42 A 34 34 0 0 1 42 8" pathLength={1} stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
+          <circle className="pl-dot" cx="42" cy="8" r="6" fill="#FF4F00" />
+        </svg>
+        <span className="pl-word">
+          {"arcma".split("").map((ch, i) => (
+            <span key={i} className="pl-l" style={{ animationDelay: `${0.45 + i * 0.07}s` }}>
+              {ch}
+            </span>
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}

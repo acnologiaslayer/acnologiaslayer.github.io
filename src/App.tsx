@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import ArcadeLauncher from "./components/game/ArcadeLauncher";
 import PaletteLauncher from "./components/palette/PaletteLauncher";
 import Home from "./pages/Home";
+import Preloader from "./components/Preloader";
 import CaseStudy from "./pages/CaseStudy";
 import Writing from "./pages/Writing";
 import ArticlePage from "./pages/ArticlePage";
@@ -13,6 +14,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 export default function App() {
   return (
     <div className="relative min-h-screen bg-bg text-fg">
+      <Preloader />
       <ArcadeLauncher />
       <PaletteLauncher />
       <Routes>

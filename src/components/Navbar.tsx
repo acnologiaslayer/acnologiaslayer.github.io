@@ -45,7 +45,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-bg/95">
       <nav aria-label="Main" className="mx-auto flex max-w-container items-center justify-between gap-4 px-5 py-4 sm:px-10">
-        <Link to="/" aria-label="arcma, home" className="flex items-center gap-2.5 text-fg hover:text-fg">
+        <Link to="/" aria-label="arcma, home" className="nav-logo flex items-center gap-2.5 text-fg hover:text-fg">
           <Logo size={32} animated />
           <span className="font-wide text-xl font-black tracking-tight">arcma</span>
         </Link>
