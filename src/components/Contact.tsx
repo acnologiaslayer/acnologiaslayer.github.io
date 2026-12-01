@@ -6,7 +6,8 @@ import Logo from "./Logo";
 export default function Contact() {
   const taps = useRef<number[]>([]);
   const onMarkTap = () => {
-    const now = Date.now();
+    // performance.now() is monotonic, so clock changes can't keep stale taps.
+    const now = performance.now();
     taps.current = [...taps.current.filter((t) => now - t < 1500), now];
     if (taps.current.length >= 5) {
       taps.current = [];

@@ -109,10 +109,10 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
     const match = (c: Cmd) =>
       (!term && c.group !== "Secrets") ||
       (!!term &&
-      c.label.toLowerCase().includes(term) ||
-      c.group.toLowerCase().includes(term) ||
-      (c.keywords ?? "").toLowerCase().includes(term) ||
-      (c.hint ?? "").toLowerCase().includes(term));
+        (c.label.toLowerCase().includes(term) ||
+          c.group.toLowerCase().includes(term) ||
+          (c.keywords ?? "").toLowerCase().includes(term) ||
+          (c.hint ?? "").toLowerCase().includes(term)));
     return COMMANDS.filter(match);
   }, [q]);
 
