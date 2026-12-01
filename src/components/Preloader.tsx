@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 /*
  * Intro: the arc draws while the counter runs to 100, "arcma" rises in, the
@@ -15,6 +16,15 @@ const DURATION_MS = 2350;
 
 export default function Preloader() {
   const [gone, setGone] = useState(false);
+  const { pathname } = useLocation();
+
+  // Navigating into /admin mid-intro (e.g. "Edit this article") ends it at once.
+  useEffect(() => {
+    if (pathname.startsWith("/admin")) {
+      document.documentElement.classList.remove("pl-run");
+      setGone(true);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     const root = document.documentElement;
