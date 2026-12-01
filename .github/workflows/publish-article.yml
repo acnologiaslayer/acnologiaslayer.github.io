@@ -7,15 +7,14 @@ name: Publish article
 # workflows (GitHub's loop protection), so this job deploys directly instead
 # of relying on the separate Deploy workflow.
 #
-# AI provider: the generator tries a configured key-based provider first
-# (Anthropic/OpenAI), then Gemini, then a free no-auth provider. If none
-# produces a valid article, the run skips cleanly instead of failing.
-# Add ANTHROPIC_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY as a repo secret.
+# AI provider: Claude (ANTHROPIC_API_KEY) is primary, then OpenAI, then Gemini,
+# then a free no-auth provider. If none produces a valid article, the run fails
+# so GitHub emails you.
 
-# Scheduled publishing now runs from a Claude scheduled task (Tue/Fri), which
-# writes the article and pushes to master; the Deploy workflow then ships it.
-# This workflow stays as a manual fallback only, so the two never double-post.
 on:
+  schedule:
+    # 09:00 UTC every Tuesday and Friday
+    - cron: "0 9 * * 2,5"
   workflow_dispatch:
     inputs:
       dry_run:

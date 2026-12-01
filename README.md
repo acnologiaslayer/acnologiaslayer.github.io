@@ -71,11 +71,11 @@ automatically on the next build. No code changes needed.
 
 ## Automated writing (twice a week)
 
-New articles are written by a Claude scheduled task every Tuesday and Friday.
-It follows `scripts/tone-guide.md`, takes the next topic in `scripts/topics.md`
-not yet in `scripts/published-topics.json`, commits the article and updated
-ledger to `master`, and the Deploy workflow publishes it.
-`.github/workflows/publish-article.yml` is now a manual fallback only. Your hand-written articles and the automated ones coexist
+`.github/workflows/publish-article.yml` runs every Tuesday and Friday at 09:00
+UTC. It takes the next topic in `scripts/topics.md` that is not yet in
+`scripts/published-topics.json`, generates an article with Claude in the
+site's voice, commits it, then builds and deploys the site. If every provider
+fails, the run fails and GitHub emails you. Your hand-written articles and the automated ones coexist
 without any conflict.
 
 ### AI provider (free option available)
@@ -111,7 +111,7 @@ same way. Set `FREE_ONLY=1` to skip paid providers even when their keys exist.
 
 - Voice: `scripts/tone-guide.md`
 - Topics: `scripts/topics.md` (lines under `## Topics`)
-- Schedule / cadence: the Claude scheduled task (claude.ai)
+- Schedule / cadence: the `cron` in `publish-article.yml`
 - Model: `MODEL` (Anthropic/OpenAI) or `GEMINI_MODEL` (defaults:
   `claude-sonnet-5-5` / `gpt-4o-mini` / `gemini-flash-latest`)
 
