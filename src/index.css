@@ -189,6 +189,11 @@
   100% { box-shadow: 0 0 0 10px rgb(var(--c-accent) / 0); }
 }
 @keyframes arcma-sweep { to { background-size: 100% 0.09em; } }
+@keyframes arcma-arc-in {
+  from { opacity: 0; transform: translate3d(-0.5em, 0.7em, 0) rotate(-9deg); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
 @keyframes arcma-circle {
   from { clip-path: circle(0 at var(--tx, 100%) var(--ty, 0)); }
   to { clip-path: circle(150vmax at var(--tx, 100%) var(--ty, 0)); }
@@ -204,6 +209,14 @@
   .logo-dot { transform-box: fill-box; transform-origin: center; animation: arcma-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both; }
 
   .pulse-dot { animation: arcma-pulse 1.8s ease-out infinite; }
+
+  /* "Focused on": each area swings in along an arc; the mini logo is the
+     timer (arc draws over the interval, the dot pops at the end). */
+  .anim-arc { animation: arcma-arc-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .timer-arc { stroke-dasharray: 1; }
+  .timer-arc-run { animation: arcma-draw 2.8s linear both; }
+  .timer-dot { transform-box: fill-box; transform-origin: center; animation: arcma-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) 2.45s both; }
+  .timer-paused .timer-arc-run, .timer-paused .timer-dot { animation-play-state: paused; }
 
   /* "reliable": an orange underline sweeps in after the headline lands */
   .sweep {

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { profile, stats, projects } from "../data";
 import { articles } from "../content";
 import { scrollToId } from "../scrollTo";
 
 const roles = ["Solution Architecture", "Backend Systems", "AI & LLM Platforms", "Cloud & DevOps"];
+const ROTATE_MS = 2800;
 
 const jump = (e: React.MouseEvent, id: string) => {
   e.preventDefault();
@@ -13,6 +14,17 @@ const jump = (e: React.MouseEvent, id: string) => {
 
 export default function Hero() {
   const [role, setRole] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  // Rotate on its own; pause while hovered or focused, and while the tab is
+  // hidden. Runs only on the client (effects never run during prerender).
+  useEffect(() => {
+    if (paused) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) setRole((r) => (r + 1) % roles.length);
+    }, ROTATE_MS);
+    return () => window.clearInterval(id);
+  }, [paused, role]);
   // Counts come from the content itself so they never go stale.
   const shown = stats.map((s) =>
     s.href === "#work" ? { ...s, value: String(projects.length) } : s.href === "#writing" ? { ...s, value: String(articles.length) } : s,
@@ -33,15 +45,28 @@ export default function Hero() {
         <p className="min-w-0 max-w-[640px] flex-[999_1_520px] text-xl leading-normal sm:text-[22px]">{profile.tagline}</p>
         <div className="flex-[1_1_280px]">
           <p className="mb-2 font-mono text-[13px] text-muted">Focused on</p>
+          {/* Screen readers get the full list once instead of a rotating announcement. */}
+          <p className="sr-only">{roles.join(", ")}</p>
           <button
             type="button"
+            aria-hidden="true"
+            tabIndex={-1}
             onClick={() => setRole((r) => (r + 1) % roles.length)}
-            aria-label="Show the next focus area"
-            className="lift inline-flex min-h-12 items-center gap-3 rounded-full border-[1.5px] border-fg px-4 py-2.5 text-lg font-bold hover:border-accent"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+            className="lift inline-flex min-h-12 min-w-[19.5rem] items-center justify-between gap-3 overflow-hidden rounded-full border-[1.5px] border-fg py-2.5 pl-4 pr-3 text-lg font-bold hover:border-accent"
           >
-            <span aria-live="polite" key={role} className="anim-swap">{roles[role]}</span>
-            <span aria-hidden="true" className="font-mono text-[13px] text-accent-glow">
-              {role + 1}/{roles.length} ↻
+            <span key={role} className="anim-arc inline-block origin-bottom-left">{roles[role]}</span>
+            <span className="flex items-center gap-1.5 font-mono text-[13px] text-accent-glow">
+              {role + 1}/{roles.length}
+              {/* The logo as a timer: the arc draws over the interval, then the dot pops. */}
+              <svg key={`t${role}`} width="20" height="20" viewBox="0 0 48 48" fill="none" className={paused ? "timer-paused" : ""}>
+                <path d="M 8 42 A 34 34 0 0 1 42 8" pathLength={1} className="timer-arc" stroke="currentColor" strokeOpacity="0.25" strokeWidth="8" strokeLinecap="round" />
+                <path d="M 8 42 A 34 34 0 0 1 42 8" pathLength={1} className="timer-arc timer-arc-run" stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
+                <circle cx="42" cy="8" r="6" className="timer-dot" fill="#FF4F00" />
+              </svg>
             </span>
           </button>
         </div>
