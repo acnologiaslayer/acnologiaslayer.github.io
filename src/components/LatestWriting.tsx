@@ -28,7 +28,7 @@ export default function LatestWriting() {
           </h2>
         </div>
         <Link
-          to="/writing"
+          to="/writing/"
           data-cursor=""
           className="group flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-fg"
         >
@@ -47,7 +47,7 @@ export default function LatestWriting() {
         {latest.map((a) => (
           <motion.div key={a.slug} variants={fadeUp}>
             <Link
-              to={`/writing/${a.slug}`}
+              to={`/writing/${a.slug}/`}
               data-cursor="Read"
               className="group flex h-full flex-col rounded-3xl border border-border bg-surface p-7 transition-colors duration-300 hover:border-accent/40"
             >

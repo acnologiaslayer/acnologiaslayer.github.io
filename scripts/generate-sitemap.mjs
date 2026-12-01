@@ -3,6 +3,12 @@
  * Generates public/sitemap.xml from static routes, project case studies, and
  * every markdown article in src/content/articles. Runs before each build so
  * the sitemap always reflects newly published articles (incl. automated ones).
+ *
+ * URLs use a trailing slash (except the root) to match how GitHub Pages serves
+ * the prerendered dist/<path>/index.html files with HTTP 200. Only canonical
+ * pages are listed: no /admin, no redirect stubs for removed articles.
+ * scripts/prerender.mjs fails the build if this list and the prerendered
+ * routes ever drift apart.
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -46,14 +52,14 @@ async function main() {
 
   const urls = [
     { loc: `${BASE}/`, priority: "1.0", changefreq: "weekly" },
-    { loc: `${BASE}/writing`, priority: "0.9", changefreq: "weekly" },
+    { loc: `${BASE}/writing/`, priority: "0.9", changefreq: "weekly" },
     ...projectSlugs.map((s) => ({
-      loc: `${BASE}/work/${s}`,
+      loc: `${BASE}/work/${s}/`,
       priority: "0.8",
       changefreq: "yearly",
     })),
     ...articles.map((a) => ({
-      loc: `${BASE}/writing/${a.slug}`,
+      loc: `${BASE}/writing/${a.slug}/`,
       priority: "0.7",
       changefreq: "monthly",
       lastmod: a.date || undefined,

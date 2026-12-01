@@ -1,16 +1,7 @@
 import { useEffect } from "react";
+import { OG_IMAGE_DEFAULT, ROBOTS_INDEX, ROBOTS_NOINDEX, type SeoInput } from "./seo";
 
-type SeoInput = {
-  title: string;
-  description: string;
-  canonical: string;
-  ogType?: "website" | "article";
-  image?: string;
-  jsonLd?: Record<string, unknown>;
-  noindex?: boolean;
-};
-
-const OG_IMAGE_DEFAULT = "https://arcma.dev/og-image.png";
+export type { SeoInput } from "./seo";
 
 function setMeta(attr: "name" | "property", key: string, value: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -35,7 +26,10 @@ function setLink(rel: string, href: string) {
 /*
  * Imperatively updates the document's SEO tags in place so there is always
  * exactly one of each (no duplicates when navigating between routes in the SPA).
- * A route-scoped JSON-LD block is injected and cleaned up on unmount.
+ * The same tags are also written into the static HTML at build time by
+ * scripts/prerender.mjs; this hook keeps them correct after client-side
+ * navigation. Route-scoped JSON-LD blocks (data-route-ld) are replaced on
+ * mount and cleaned up on unmount. Effects never run during SSR.
  */
 export function useSeo({
   title,
@@ -46,18 +40,12 @@ export function useSeo({
   jsonLd,
   noindex = false,
 }: SeoInput) {
-  const jsonLdKey = jsonLd ? JSON.stringify(jsonLd) : "";
+  const jsonLdKey = jsonLd ? JSON.stringify(Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : "";
   useEffect(() => {
     document.title = title;
     setMeta("name", "description", description);
     setLink("canonical", canonical);
-    setMeta(
-      "name",
-      "robots",
-      noindex
-        ? "noindex, nofollow"
-        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-    );
+    setMeta("name", "robots", noindex ? ROBOTS_NOINDEX : ROBOTS_INDEX);
 
     setMeta("property", "og:type", ogType);
     setMeta("property", "og:url", canonical);
@@ -70,17 +58,25 @@ export function useSeo({
     setMeta("name", "twitter:description", description);
     setMeta("name", "twitter:image", image);
 
-    let script: HTMLScriptElement | null = null;
+    // Drop any route JSON-LD left by the prerendered HTML or a previous route.
+    document.head
+      .querySelectorAll('script[type="application/ld+json"][data-route-ld]')
+      .forEach((el) => el.remove());
+
+    const scripts: HTMLScriptElement[] = [];
     if (jsonLdKey) {
-      script = document.createElement("script");
-      script.type = "application/ld+json";
-      script.setAttribute("data-route-ld", "true");
-      script.textContent = jsonLdKey;
-      document.head.appendChild(script);
+      for (const item of JSON.parse(jsonLdKey) as unknown[]) {
+        const script = document.createElement("script");
+        script.type = "application/ld+json";
+        script.setAttribute("data-route-ld", "true");
+        script.textContent = JSON.stringify(item);
+        document.head.appendChild(script);
+        scripts.push(script);
+      }
     }
 
     return () => {
-      if (script) script.remove();
+      scripts.forEach((s) => s.remove());
     };
-  }, [title, description, canonical, ogType, image, jsonLdKey]);
+  }, [title, description, canonical, ogType, image, jsonLdKey, noindex]);
 }

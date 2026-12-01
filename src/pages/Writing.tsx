@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { articles } from "../content";
 import { useSeo } from "../useSeo";
+import { writingSeo } from "../seo";
 import { fadeUp, staggerContainer, expoOut } from "../motion";
 import { IconArrowUpRight } from "../components/icons";
 import Logo from "../components/Logo";
@@ -12,20 +13,7 @@ function formatDate(iso: string) {
 }
 
 export default function Writing() {
-  useSeo({
-    title: "Writing — Mahir Musleh | Notes on Architecture, Backend & AI",
-    description:
-      "Essays and notes from Mahir Musleh on software architecture, backend engineering, APIs, and building reliable AI systems.",
-    canonical: "https://arcma.dev/writing",
-    ogType: "website",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "Blog",
-      name: "Mahir Musleh — Writing",
-      url: "https://arcma.dev/writing",
-      author: { "@type": "Person", name: "Md. Mahir Musleh" },
-    },
-  });
+  useSeo(writingSeo());
 
   return (
     <div className="relative min-h-screen bg-bg text-fg">
@@ -92,7 +80,7 @@ export default function Writing() {
           {articles.map((a) => (
             <motion.li key={a.slug} variants={fadeUp}>
               <Link
-                to={`/writing/${a.slug}`}
+                to={`/writing/${a.slug}/`}
                 data-cursor="Read"
                 className="group flex flex-col gap-3 py-8 transition-colors sm:flex-row sm:items-baseline sm:gap-10"
               >

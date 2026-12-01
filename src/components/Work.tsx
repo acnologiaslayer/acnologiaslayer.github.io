@@ -31,7 +31,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
     <motion.div variants={fadeUp} className={project.featured ? "md:col-span-3" : "md:col-span-2"}>
       <MotionLink
-        to={`/work/${project.slug}`}
+        to={`/work/${project.slug}/`}
         ref={ref}
         onMouseMove={onMove}
         onMouseLeave={reset}

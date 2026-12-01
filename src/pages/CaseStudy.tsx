@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { projects } from "../data";
 import { useSeo } from "../useSeo";
+import { caseStudySeo } from "../seo";
 import { expoOut } from "../motion";
 import { Magnetic } from "../components/primitives";
 import { IconArrowUpRight, IconCheck } from "../components/icons";
@@ -17,6 +18,8 @@ export default function CaseStudy() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
+
+  useSeo(caseStudySeo(project, slug));
 
   if (!project) {
     return (
@@ -39,29 +42,6 @@ export default function CaseStudy() {
     { label: "Domain", value: project.category },
   ].filter((m) => m.value);
 
-  const canonical = `https://arcma.dev/work/${project.slug}`;
-  const seoTitle = `${project.title} — Case Study | Mahir Musleh`;
-  const seoDesc = project.summary;
-  useSeo({
-    title: seoTitle,
-    description: seoDesc,
-    canonical,
-    ogType: "article",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      name: project.title,
-      headline: seoTitle,
-      description: seoDesc,
-      url: canonical,
-      image: "https://arcma.dev/og-image.png",
-      dateCreated: project.year,
-      keywords: project.tags.join(", "),
-      about: project.category,
-      author: { "@type": "Person", name: "Md. Mahir Musleh" },
-      creator: { "@type": "Person", name: "Md. Mahir Musleh" },
-    },
-  });
 
   return (
     <div className="relative min-h-screen bg-bg text-fg">
@@ -219,7 +199,7 @@ export default function CaseStudy() {
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-muted">Next case study</p>
             <Link
-              to={`/work/${next.slug}`}
+              to={`/work/${next.slug}/`}
               data-cursor="Open"
               className="group mt-3 flex items-center gap-3 font-display text-2xl font-semibold tracking-tight transition-colors hover:text-accent-glow sm:text-3xl"
             >
