@@ -18,7 +18,8 @@ export default function Preloader() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (!root.classList.contains("pl-run")) {
+    if (!root.classList.contains("pl-run") || window.location.pathname.startsWith("/admin")) {
+      root.classList.remove("pl-run");
       setGone(true);
       return;
     }

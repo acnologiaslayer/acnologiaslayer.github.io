@@ -20,11 +20,15 @@
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute("content", t === "dark" ? "#0B0B0C" : "#FAFAF8");
         // Intro: once per session, only when motion is allowed.
+        // Not on /admin (it has its own header). The session marker is
+        // written before the class is added, so a failed write means no
+        // intro rather than an intro on every page load.
         try {
-          if (!sessionStorage.getItem("arcma:intro") &&
+          if (location.pathname.indexOf("/admin") !== 0 &&
+              !sessionStorage.getItem("arcma:intro") &&
               !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            document.documentElement.classList.add("pl-run");
             sessionStorage.setItem("arcma:intro", "1");
+            document.documentElement.classList.add("pl-run");
           }
         } catch (e) {}
       })();
