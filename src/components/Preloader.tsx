@@ -42,8 +42,8 @@ export default function Preloader() {
         </p>
         <p className="pl-count font-wide" />
       </div>
-      <span className="pl-flood" />
       <div className="pl-lock font-wide">
+        <span className="pl-flood" />
         <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
           <path className="pl-arc" d="M 8 42 A 34 34 0 0 1 42 8" pathLength={1} stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
           <circle className="pl-dot" cx="42" cy="8" r="6" fill="#FF4F00" />
