@@ -59,10 +59,10 @@ jobs:
         id: commit
         if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
-          if [ -n "$(git status --porcelain src/content/articles)" ]; then
+          if [ -n "$(git status --porcelain src/content/articles scripts/published-topics.json)" ]; then
             git config user.name "Mahir Musleh"
             git config user.email "arc.mahir@gmail.com"
-            git add src/content/articles
+            git add src/content/articles scripts/published-topics.json
             NEW_FILE=$(git diff --cached --name-only --diff-filter=A | head -1)
             git commit -m "Publish article: ${NEW_FILE##*/}"
             git push
