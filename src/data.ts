@@ -47,10 +47,34 @@ export type Project = {
   link?: { label: string; href: string };
 };
 
+/**
+ * Work shown on the home page that has no public case study (private or
+ * still in development): a card only, no /work/ page, not in the sitemap.
+ * Keyed by `id`, not `slug`, so scripts/generate-sitemap.mjs skips it.
+ */
+export type PrivateWork = {
+  id: string;
+  title: string;
+  category: string;
+  status: string;
+  description: string;
+  tags: string[];
+};
+
+export const arcana: PrivateWork = {
+  id: "arcana",
+  title: "Arcana — Operating System for a Solo Business",
+  category: "AI / Agent Platform",
+  status: "Private · In development",
+  description:
+    "A personal operating system for running a one-person business as the board of a small company staffed by AI agents. Notes, tasks, money, growth and the agents' work live in one app.",
+  tags: ["AI Agents", "TypeScript", "Product"],
+};
+
 export const projects: Project[] = [
   {
     slug: "arccode-agent-harness",
-    title: "arccode — Multi-Provider Agent Harness",
+    title: "Thaum — Multi-Provider Agent Harness",
     category: "AI / Developer Tooling",
     year: "2026",
     description:
@@ -193,6 +217,10 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+/** Selected work on the home page, in display order. */
+export const work: (Project | PrivateWork)[] = [arcana, ...projects];
+export const isPrivateWork = (w: Project | PrivateWork): w is PrivateWork => "status" in w;
 
 export type Experience = {
   role: string;
