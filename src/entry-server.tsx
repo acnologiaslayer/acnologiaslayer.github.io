@@ -9,7 +9,7 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { articles, articleRedirects } from "./content";
-import { projects } from "./data";
+import { projects, caseStudyRedirects } from "./data";
 import {
   SITE_URL,
   abs,
@@ -39,11 +39,11 @@ export function getPages(): Page[] {
 
 /** Old article slugs -> canonical target path. */
 export function getRedirects(): { from: string; to: string; toUrl: string }[] {
-  return Object.entries(articleRedirects).map(([from, to]) => ({
-    from: articlePath(from),
-    to: articlePath(to),
-    toUrl: abs(articlePath(to)),
-  }));
+  const pairs = [
+    ...Object.entries(articleRedirects).map(([from, to]) => [articlePath(from), articlePath(to)]),
+    ...Object.entries(caseStudyRedirects).map(([from, to]) => [casePath(from), casePath(to)]),
+  ];
+  return pairs.map(([from, to]) => ({ from, to, toUrl: abs(to) }));
 }
 
 export function getAdminHead(): string {
