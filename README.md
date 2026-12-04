@@ -69,14 +69,29 @@ publishing, run `npm run dev` and open `/writing`.
 The writing list, article page, SEO tags, and sitemap all pick up new files
 automatically on the next build. No code changes needed.
 
-## Automated writing (twice a week)
+## Automated writing (weekly, Claude scheduled task)
 
-`.github/workflows/publish-article.yml` runs every Tuesday and Friday at 09:00
-UTC. It takes the next topic in `scripts/topics.md` that is not yet in
-`scripts/published-topics.json`, generates an article with Claude in the
-site's voice, commits it, then builds and deploys the site. If every provider
-fails, the run fails and GitHub emails you. Your hand-written articles and the automated ones coexist
-without any conflict.
+A weekly **Claude scheduled task** (set up in Claude, not in this repo) writes
+the posts. Each run:
+
+1. `node scripts/generate-article.mjs --prompt` prints the next topic (the
+   first line in `scripts/topics.md` not yet in `scripts/published-topics.json`,
+   or "propose a fresh topic" when the backlog is used up) and the full writing
+   prompt as JSON.
+2. Claude writes the article JSON (title, description, tags, body) following
+   that prompt and `scripts/tone-guide.md`.
+3. `node scripts/generate-article.mjs --from-file article.json --topic "<topic>"`
+   writes the Markdown file and the ledger entry through the same code path as
+   the API generator (slug, duplicate check, no em dashes, frontmatter).
+4. It opens a pull request, waits for the Sourcery review, fixes findings and
+   merges; the Deploy workflow publishes the site.
+
+The task skips a week if an article PR from an earlier run is still open, so
+two runs never write the same topic. To change the day, time or cadence, edit
+the scheduled task in Claude. Hand-written articles coexist with these.
+
+`.github/workflows/publish-article.yml` no longer runs on a schedule. It is a
+manual fallback that generates through an API provider, commits and deploys.
 
 ### AI provider (free option available)
 
@@ -87,8 +102,9 @@ The generator uses a provider chain, first that succeeds wins:
 2. **Google Gemini**, if you set `GEMINI_API_KEY` (free tier, recommended).
 3. **Pollinations** (free, no auth) as a last-resort fallback.
 
-If no provider returns a usable article, the run **skips cleanly** (stays
-green) instead of failing.
+These apply to the manual fallback workflow and local runs only. If no
+provider returns a usable article, the run fails so GitHub emails you (set
+`ALLOW_SKIP=1` to skip quietly instead).
 
 **Recommended free setup (Google Gemini):**
 
@@ -111,12 +127,7 @@ same way. Set `FREE_ONLY=1` to skip paid providers even when their keys exist.
 
 - Voice: `scripts/tone-guide.md`
 - Topics: `scripts/topics.md` (lines under `## Topics`)
-- Schedule / cadence: the `cron` in `publish-article.yml`
+- Schedule / cadence: the Claude scheduled task
 - Model: `MODEL` (Anthropic/OpenAI) or `GEMINI_MODEL` (defaults:
   `claude-sonnet-5-5` / `gpt-4o-mini` / `gemini-flash-latest`)
 
-### Review-before-publish (optional)
-
-To review articles before they go live instead of auto-publishing, change the
-final step of `publish-article.yml` to open a pull request (e.g. with
-`peter-evans/create-pull-request`) rather than pushing to `master`.

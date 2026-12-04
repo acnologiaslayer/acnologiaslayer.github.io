@@ -100,17 +100,21 @@ const norm = (s) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-function pickTopic(topicsRaw, existing, ledger) {
+function backlogTopics(topicsRaw) {
   // Only lines under the "## Topics" heading are real topics; everything
   // above is documentation prose.
   const markerMatch = /^##\s+Topics\s*$/m.exec(topicsRaw);
   const body = markerMatch
     ? topicsRaw.slice(markerMatch.index + markerMatch[0].length)
     : topicsRaw;
-  const topics = body
+  return body
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("#") && l.length > 12 && l.includes(" "));
+}
+
+function pickTopic(topicsRaw, existing, ledger) {
+  const topics = backlogTopics(topicsRaw);
   const done = new Set(Object.keys(ledger).map(norm));
   const existingSlugs = new Set(existing.map((a) => a.slug));
   for (const t of topics) {
@@ -274,8 +278,29 @@ async function main() {
   const existingTitles = existing.map((a) => a.title).filter(Boolean);
   const ledger = await readLedger();
 
-  let topic = pickTopic(topicsRaw, existing, ledger);
-  const fromBacklog = Boolean(topic);
+  const args = process.argv.slice(2);
+  const argVal = (flag) => {
+    const i = args.indexOf(flag);
+    if (i < 0) return null;
+    if (!args[i + 1] || args[i + 1].startsWith("--")) throw new Error(`${flag} needs a value`);
+    return args[i + 1];
+  };
+  const fromFile = argVal("--from-file");
+  // --topic: the topic printed by --prompt, so the ledger records the topic
+  // that was actually written even if the backlog moved in between.
+  const givenTopic = argVal("--topic");
+
+  let topic = givenTopic ?? pickTopic(topicsRaw, existing, ledger);
+  const fromBacklog = givenTopic
+    ? backlogTopics(topicsRaw).some((t) => norm(t) === norm(givenTopic))
+    : Boolean(topic);
+  if (fromBacklog) {
+    const key = Object.keys(ledger).find((k) => norm(k) === norm(topic));
+    if (key && existing.some((a) => a.slug === ledger[key])) {
+      console.error(`Topic already covered by "${ledger[key]}". Nothing to write.`);
+      return;
+    }
+  }
   if (!topic) {
     topic =
       "Propose and write about a fresh, specific software-architecture or AI-engineering topic not already covered above";
@@ -286,14 +311,10 @@ async function main() {
 
   const prompt = buildPrompt(toneGuide, topic, existingTitles);
 
-  const args = process.argv.slice(2);
   if (args.includes("--prompt")) {
     console.log(JSON.stringify({ topic, fromBacklog, prompt }, null, 2));
     return;
   }
-  const fileIdx = args.indexOf("--from-file");
-  const fromFile = fileIdx >= 0 ? args[fileIdx + 1] : null;
-  if (fileIdx >= 0 && !fromFile) throw new Error("--from-file needs a path");
 
   // Provider chain: prefer a configured key-based provider (best quality),
   // otherwise fall back to the free, no-auth provider. The
@@ -386,13 +407,16 @@ ${body}
     return;
   }
 
-  const outPath = join(ARTICLES_DIR, `${slug}.md`);
-  await writeFile(outPath, md);
-  console.log(`Wrote ${outPath}`);
+  // Ledger first: an entry whose article file is missing doesn't count as
+  // covered (pickTopic checks the slug exists), so a failed article write
+  // leaves the topic open instead of leaving an article with no ledger entry.
   if (fromBacklog) {
     ledger[topic] = slug;
     await writeFile(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
   }
+  const outPath = join(ARTICLES_DIR, `${slug}.md`);
+  await writeFile(outPath, md);
+  console.log(`Wrote ${outPath}`);
 }
 
 main().catch((e) => {

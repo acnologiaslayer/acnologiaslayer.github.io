@@ -1,4 +1,4 @@
-import { marked } from "marked";
+import { renderMarkdown } from "./markdown";
 
 export type Article = {
   slug: string;
@@ -37,7 +37,6 @@ function estimateReadingTime(text: string): number {
   return Math.max(1, Math.round(words / 200));
 }
 
-marked.setOptions({ gfm: true, breaks: false });
 
 // Eagerly import every markdown file in content/articles as a raw string.
 const files = import.meta.glob("./articles/*.md", {
@@ -60,7 +59,7 @@ export const articles: Article[] = Object.entries(files)
         .map((t) => t.trim())
         .filter(Boolean),
       readingTime: estimateReadingTime(body),
-      html: marked.parse(body) as string,
+      html: renderMarkdown(body),
       body,
     };
   })
