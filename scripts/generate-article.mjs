@@ -22,6 +22,9 @@
  *        and the full writing prompt as JSON, write nothing
  *   node scripts/generate-article.mjs --from-file a.json write an article that
  *        was written elsewhere (e.g. by the weekly Claude scheduled task)
+ *   --kind guide   (with any of the above) a hands-on guide instead: topic
+ *        picked at random from scripts/guide-topics.md, guide prompt, and the
+ *        "Guide" tag added first
  *
  * --prompt and --from-file pick the topic the same way, so run them on the
  * same checkout: the ledger entry then matches the topic that was written.
@@ -100,7 +103,8 @@ const norm = (s) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-function backlogTopics(topicsRaw) {
+function backlogTopics(topicsRaw, kind = "article") {
+  if (kind === "guide") return guideTopics(topicsRaw);
   // Only lines under the "## Topics" heading are real topics; everything
   // above is documentation prose.
   const markerMatch = /^##\s+Topics\s*$/m.exec(topicsRaw);
@@ -111,6 +115,32 @@ function backlogTopics(topicsRaw) {
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("#") && l.length > 12 && l.includes(" "));
+}
+
+/** Guide topics: every line under the "## AI" and "## Linux" headings. */
+function guideTopics(raw) {
+  const out = [];
+  let inPool = false;
+  for (const line of raw.split("\n")) {
+    const l = line.trim();
+    if (l.startsWith("#")) {
+      inPool = /^##\s+(AI|Linux)\s*$/.test(l);
+      continue;
+    }
+    if (inPool && l.length > 12 && l.includes(" ")) out.push(l);
+  }
+  return out;
+}
+
+const isCovered = (t, existing, ledger) => {
+  const key = Object.keys(ledger).find((k) => norm(k) === norm(t));
+  return Boolean(key && existing.some((a) => a.slug === ledger[key]));
+};
+
+/** Guides: a random uncovered topic from both pools, so AI and Linux mix. */
+function pickGuideTopic(raw, existing, ledger) {
+  const open = guideTopics(raw).filter((t) => !isCovered(t, existing, ledger));
+  return open.length ? open[Math.floor(Math.random() * open.length)] : null;
 }
 
 function pickTopic(topicsRaw, existing, ledger) {
@@ -145,6 +175,39 @@ Output STRICT JSON only, no markdown fences, with this exact shape:
   "description": "One-sentence meta description for SEO, 120-155 chars, no em dashes",
   "tags": ["2-3 short tags from: Architecture, Backend, APIs, AI, LLM, Cloud, DevOps, Databases, Distributed Systems, Engineering, Leadership"],
   "body": "The full article in Markdown. Use ## section headings. 700-1100 words. First person. No em dashes. No emojis. No title heading inside the body (the title is separate)."
+}`;
+}
+
+function buildGuidePrompt(toneGuide, topic, existingTitles) {
+  return `You are ghost-writing a hands-on guide as Md. Mahir Musleh, a Senior Solution Architect who uses Linux daily and builds AI systems. Follow this tone guide for voice:
+
+${toneGuide}
+
+Already-published titles (do NOT repeat these angles):
+${existingTitles.map((t) => `- ${t}`).join("\n") || "- (none yet)"}
+
+Write a complete, practical guide on this topic:
+"${topic}"
+
+Accuracy rules, these matter more than style:
+- Every command, config key, flag, package name and API must exist in the current version of the tool. Check them against the official documentation before using them, and say which version the guide was written against.
+- Prefer the official install method. Do not invent options. If something differs by distro, say so.
+- Never include secrets, real tokens or destructive commands without a clear warning.
+
+Structure the body like this:
+- A short intro: what the reader will have at the end and why it is worth it.
+- ## What you need (prerequisites, versions)
+- Numbered steps as ## sections, each with fenced code blocks (with a language) for commands and config files.
+- ## Check it works (how to verify)
+- ## When it goes wrong (common problems and fixes)
+- A short closing note with one idea to take it further.
+
+Output STRICT JSON only, no markdown fences around the JSON, with this exact shape:
+{
+  "title": "A specific, practical title (max 60 chars)",
+  "description": "One-sentence meta description for SEO, 120-155 chars, no em dashes",
+  "tags": ["Guide", then 1-3 short tags from: AI, LLM, Agents, Linux, Hyprland, Dotfiles, Shell, Self-hosting, DevOps],
+  "body": "The full guide in Markdown. 1000-1800 words. First person where natural. No em dashes. No emojis. No raw HTML. No title heading inside the body (the title is separate)."
 }`;
 }
 
@@ -256,29 +319,50 @@ async function callPollinations(prompt) {
 }
 
 function extractJson(text) {
-  // Tolerate accidental code fences or prose around the JSON.
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text);
-  const candidate = fenced ? fenced[1] : text;
-  const start = candidate.indexOf("{");
-  const end = candidate.lastIndexOf("}");
-  if (start === -1 || end === -1)
-    throw new Error("No JSON object in model output");
-  return JSON.parse(candidate.slice(start, end + 1));
+  // Try the whole text, then the outermost {...}, then a ```json fence.
+  // Order matters: guide bodies contain code fences of their own, so a fence
+  // must not be mistaken for the JSON wrapper.
+  const tries = [];
+  const t = String(text).trim();
+  tries.push(t);
+  const start = t.indexOf("{");
+  const end = t.lastIndexOf("}");
+  if (start !== -1 && end > start) tries.push(t.slice(start, end + 1));
+  const fenced = /^```(?:json)?\s*([\s\S]*?)```\s*$/.exec(t);
+  if (fenced) tries.push(fenced[1]);
+  for (const c of tries) {
+    try {
+      return JSON.parse(c);
+    } catch {
+      /* next */
+    }
+  }
+  throw new Error("No JSON object in model output");
 }
 
 function sanitize(md) {
-  // Enforce the no-em-dash rule even if the model slips.
-  return md.replace(/\s?—\s?/g, ", ").replace(/\s?–\s?/g, ", ");
+  // Enforce the no-em-dash rule even if the model slips, but leave fenced
+  // code alone: commands and config must stay exactly as written.
+  return md
+    .split(/(```[\s\S]*?```)/g)
+    .map((part, i) => (i % 2 ? part : part.replace(/\s?—\s?/g, ", ").replace(/\s?–\s?/g, ", ")))
+    .join("");
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  const kindIdx = args.indexOf("--kind");
+  const kind = kindIdx >= 0 ? args[kindIdx + 1] : "article";
+  if (kind !== "article" && kind !== "guide") throw new Error('--kind must be "article" or "guide"');
   const toneGuide = await readFile(join(__dirname, "tone-guide.md"), "utf8");
-  const topicsRaw = await readFile(join(__dirname, "topics.md"), "utf8");
+  const topicsRaw = await readFile(
+    join(__dirname, kind === "guide" ? "guide-topics.md" : "topics.md"),
+    "utf8",
+  );
   const existing = await existingArticles();
   const existingTitles = existing.map((a) => a.title).filter(Boolean);
   const ledger = await readLedger();
 
-  const args = process.argv.slice(2);
   const argVal = (flag) => {
     const i = args.indexOf(flag);
     if (i < 0) return null;
@@ -290,9 +374,13 @@ async function main() {
   // that was actually written even if the backlog moved in between.
   const givenTopic = argVal("--topic");
 
-  let topic = givenTopic ?? pickTopic(topicsRaw, existing, ledger);
+  let topic =
+    givenTopic ??
+    (kind === "guide"
+      ? pickGuideTopic(topicsRaw, existing, ledger)
+      : pickTopic(topicsRaw, existing, ledger));
   const fromBacklog = givenTopic
-    ? backlogTopics(topicsRaw).some((t) => norm(t) === norm(givenTopic))
+    ? backlogTopics(topicsRaw, kind).some((t) => norm(t) === norm(givenTopic))
     : Boolean(topic);
   if (fromBacklog) {
     const key = Object.keys(ledger).find((k) => norm(k) === norm(topic));
@@ -303,16 +391,18 @@ async function main() {
   }
   if (!topic) {
     topic =
-      "Propose and write about a fresh, specific software-architecture or AI-engineering topic not already covered above";
+      kind === "guide"
+        ? "Propose and write a fresh, specific hands-on guide, either an AI implementation or a Linux setup (desktop, Hyprland, dotfiles, shell, self-hosting), not already covered above"
+        : "Propose and write about a fresh, specific software-architecture or AI-engineering topic not already covered above";
     console.error("Backlog exhausted; asking the model for a fresh topic.");
   } else {
     console.error(`Topic: ${topic}`);
   }
 
-  const prompt = buildPrompt(toneGuide, topic, existingTitles);
+  const prompt = (kind === "guide" ? buildGuidePrompt : buildPrompt)(toneGuide, topic, existingTitles);
 
   if (args.includes("--prompt")) {
-    console.log(JSON.stringify({ topic, fromBacklog, prompt }, null, 2));
+    console.log(JSON.stringify({ kind, topic, fromBacklog, prompt }, null, 2));
     return;
   }
 
@@ -381,9 +471,14 @@ async function main() {
     return;
   }
 
-  const tags = Array.isArray(article.tags)
-    ? article.tags.slice(0, 3)
-    : ["Architecture"];
+  const rawTags = Array.isArray(article.tags) ? article.tags.map(String) : [];
+  // Guides always carry the "Guide" tag first (the Writing page filters on it).
+  const tags =
+    kind === "guide"
+      ? ["Guide", ...rawTags.filter((t) => t.toLowerCase() !== "guide")].slice(0, 4)
+      : rawTags.length
+        ? rawTags.slice(0, 3)
+        : ["Architecture"];
   const body = sanitize(String(article.body).trim());
   const description = sanitize(
     String(article.description || "").trim(),

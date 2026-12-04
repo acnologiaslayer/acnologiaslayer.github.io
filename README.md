@@ -90,6 +90,17 @@ The task skips a week if an article PR from an earlier run is still open, so
 two runs never write the same topic. To change the day, time or cadence, edit
 the scheduled task in Claude. Hand-written articles coexist with these.
 
+### Weekly guides (Sundays)
+
+A second Claude scheduled task publishes one hands-on guide every Sunday
+evening, picked at random from the AI and Linux pools in
+`scripts/guide-topics.md` (Hyprland, dotfiles, shell, self-hosting, local
+LLMs, agents and so on). It runs the same steps with `--kind guide`: a guide
+prompt with accuracy rules (commands and config checked against official
+docs, versions stated), the "Guide" tag added first, a `guide/<date>` branch
+and PR. Guides sit in Writing; the page's Articles / Guides filter uses that
+tag. Add topics to either pool at any time.
+
 `.github/workflows/publish-article.yml` no longer runs on a schedule. It is a
 manual fallback that generates through an API provider, commits and deploys.
 
