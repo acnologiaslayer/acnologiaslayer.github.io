@@ -31,5 +31,6 @@
   "Designing tools for LLM agents": "designing-tools-for-llm-agents",
   "Canary releases and progressive delivery": "canary-releases-and-progressive-delivery",
   "Secrets management done properly": "secrets-management-done-properly",
-  "Designing for cloud cost from the start": "designing-for-cloud-cost-from-the-start"
+  "Designing for cloud cost from the start": "designing-for-cloud-cost-from-the-start",
+  "A cheap model router: send each request to the right LLM": "build-a-cheap-llm-router-with-litellm-in-python"
 }
