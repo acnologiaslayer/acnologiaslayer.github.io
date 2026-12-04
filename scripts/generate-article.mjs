@@ -31,7 +31,7 @@
  * The article JSON has the shape the prompt asks for: title, description,
  * tags, body.
  */
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -127,7 +127,7 @@ function guideTopics(raw) {
       inPool = /^##\s+(AI|Linux)\s*$/.test(l);
       continue;
     }
-    if (inPool && l.length > 12 && l.includes(" ")) out.push(l);
+    if (inPool && l) out.push(l);
   }
   return out;
 }
@@ -349,6 +349,14 @@ function sanitize(md) {
     .join("");
 }
 
+/** Write via a temp file and rename, so an interruption never leaves a
+ *  truncated file that would count as a published article. */
+async function writeAtomic(path, data) {
+  const tmp = `${path}.${process.pid}.tmp`;
+  await writeFile(tmp, data);
+  await rename(tmp, path);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const kindIdx = args.indexOf("--kind");
@@ -373,6 +381,10 @@ async function main() {
   // --topic: the topic printed by --prompt, so the ledger records the topic
   // that was actually written even if the backlog moved in between.
   const givenTopic = argVal("--topic");
+  // --from-file must say which topic it wrote: re-picking here could differ
+  // from what --prompt chose (guides pick at random).
+  if (fromFile && !givenTopic)
+    throw new Error('--from-file needs --topic "<the topic --prompt printed, or your concrete fresh topic>"');
 
   let topic =
     givenTopic ??
@@ -505,12 +517,14 @@ ${body}
   // Ledger first: an entry whose article file is missing doesn't count as
   // covered (pickTopic checks the slug exists), so a failed article write
   // leaves the topic open instead of leaving an article with no ledger entry.
-  if (fromBacklog) {
+  // Fresh topics are recorded too (when given as a concrete --topic, not the
+  // generic "Propose ..." placeholder), so the history stays complete.
+  if (fromBacklog || (givenTopic && !/^Propose and write/i.test(givenTopic))) {
     ledger[topic] = slug;
-    await writeFile(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
+    await writeAtomic(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
   }
   const outPath = join(ARTICLES_DIR, `${slug}.md`);
-  await writeFile(outPath, md);
+  await writeAtomic(outPath, md);
   console.log(`Wrote ${outPath}`);
 }
 
