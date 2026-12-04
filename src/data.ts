@@ -45,64 +45,76 @@ export type Project = {
   sections?: CaseStudySection[];
   /** Public repository or live link, when the work is open to view. */
   link?: { label: string; href: string };
+  /** Shown on the card and case study for work that isn't public yet. */
+  status?: string;
 };
 
-/**
- * Work shown on the home page that has no public case study (private or
- * still in development): a card only, no /work/ page, not in the sitemap.
- * Keyed by `id`, not `slug`, so scripts/generate-sitemap.mjs skips it.
- */
-export type PrivateWork = {
-  id: string;
-  title: string;
-  category: string;
-  status: string;
-  description: string;
-  tags: string[];
-};
-
-export const arcana: PrivateWork = {
-  id: "arcana",
-  title: "Arcana — Operating System for a Solo Business",
-  category: "AI / Agent Platform",
-  status: "Private · In development",
-  description:
-    "A personal operating system for running a one-person business as the board of a small company staffed by AI agents. Notes, tasks, money, growth and the agents' work live in one app.",
-  tags: ["AI Agents", "TypeScript", "Product"],
+/** Old case-study slugs that now live elsewhere: prerendered as redirect stubs. */
+export const caseStudyRedirects: Record<string, string> = {
+  "arccode-agent-harness": "thaum-agent-harness",
 };
 
 export const projects: Project[] = [
   {
-    slug: "arccode-agent-harness",
+    slug: "arcana",
+    title: "Arcana — Operating System for a Solo Business",
+    category: "AI / Agent Platform",
+    year: "2026",
+    description:
+      "A personal operating system for running a one-person business as the board of a small company staffed by AI agents. Notes, tasks, money, growth and the agents' work live in one app.",
+    tags: ["AI Agents", "TypeScript", "Next.js", "Postgres", "Rust"],
+    accent: "#FF4F00",
+    role: "Founder, sole author",
+    timeline: "2026",
+    status: "Private · In development",
+    summary:
+      "A personal operating system that runs a one-person business as the board of a small company staffed by AI agents.",
+    challenge:
+      "Running solo spreads the work across notes, task boards, finances, chat and a growing set of AI tools, none of which share memory, budgets or oversight. I wanted one place where I set direction as the board and agents do the work, with every run visible and accountable.",
+    approach: [
+      "One cockpit for notes, chats, tasks, money, growth and the agents' runs, behind a board login.",
+      "Wrote the agent engine from scratch: companies, agents, tasks, runs, chat channels, tools, plugins and sandboxes.",
+      "Agents run on coding-agent tools I already use (Claude Code, Codex, Cursor, Gemini and more) instead of one bundled model.",
+      "Notes are indexed for search by meaning, read-only, so the system never rewrites my own writing.",
+    ],
+    outcomes: [
+      "All 13 agent connectors work, with sandboxed and remote (SSH) run targets.",
+      "A native agent runner written in Rust is in progress.",
+    ],
+  },
+  {
+    slug: "thaum-agent-harness",
     title: "Thaum — Multi-Provider Agent Harness",
     category: "AI / Developer Tooling",
     year: "2026",
     description:
-      "A command-line agent harness that routes each task to the model that fits it, scoring on complexity, cost, performance and intent rather than pinning the tool to a single provider.",
+      "One CLI for every model: a main agent on an affordable model, a stronger advisor at decision points, and cheap helper agents, routed by complexity, cost, performance and intent.",
     tags: ["Python", "LLMs", "CLI", "Agents"],
     accent: "#FF4F00",
     role: "Engineering lead, sole author",
     timeline: "2026",
     link: {
-      label: "github.com/acnologiaslayer/arccode",
-      href: "https://github.com/acnologiaslayer/arccode",
+      label: "github.com/acnologiaslayer/thaum",
+      href: "https://github.com/acnologiaslayer/thaum",
     },
     summary:
-      "A terminal harness that treats model choice as a routing decision rather than a configuration constant, so provider churn stops being a migration.",
+      "A terminal agent harness that treats model choice as a routing decision, keeps the main agent on an affordable model with a stronger advisor on call, and works with any mix of providers, free tiers and local models.",
     challenge:
-      "Every model provider is a moving target: pricing shifts, capabilities diverge, and a tool pinned to one of them ages badly. I wanted a workflow where the routing decision was explicit and reversible, and where long or branching work could be delegated without exhausting the parent context.",
+      "Strong models are expensive to run end to end, cheap ones slip at the moments that matter, and providers keep changing their pricing and capabilities. I wanted model choice to be explicit and reversible, expensive judgment spent only at decision points, and a Claude subscription usable without the tool ever touching its credentials.",
     approach: [
-      "Scored each task on complexity, cost, performance and intent, then dispatched to the provider matching that profile instead of a hardcoded default.",
-      "Built spawnable sub-agents so branching work runs in its own context and reports back.",
-      "Made capabilities file-based, so skills can be imported from other ecosystems or written at runtime without a release.",
-      "Kept the provider layer thin and swappable, which is what makes the routing decision reversible.",
+      "Routing scores each task on complexity, cost, performance and intent and picks a model by fitness; explicit overrides and tiers (local, small, mid, frontier) always win.",
+      "An advisor: a stronger model reads the full transcript at decision points and answers proceed, revise or stop. It never writes code.",
+      "Helper agents (scout, refs, auditor) run on the cheapest usable model; the auditor reviews changes in an isolated git worktree.",
+      "Agents and skills are Markdown files, loaded on demand and creatable at runtime, and MCP servers plug in as tools.",
+      "A claude-code runtime hands tasks to the user's own Claude Code CLI, so a Claude subscription works through its own login.",
     ],
     outcomes: [
-      "Runs against multiple providers from one interface, with per-task routing rather than a global model setting.",
-      "Provider durability became the design centre: a bug in one provider's token handling surfaced through the harness rather than through a user.",
-      "Skills and agents can be added without touching the core, keeping the extension path open.",
+      "Published on PyPI as thaum 0.6.0 (renamed from arccode), with CI, automated releases and 130+ tests.",
+      "Auto-connects to the free AI services it finds (Ollama, Groq, Gemini, Cerebras, Mistral, OpenRouter, GitHub Models), so it works with zero configuration.",
+      "A retry-or-stop guard ends runs that hit the same failure three times instead of looping.",
     ],
   },
+
   {
     slug: "ai-data-interpretation-platform",
     title: "AI Data-Interpretation Platform",
@@ -218,9 +230,6 @@ export const projects: Project[] = [
   },
 ];
 
-/** Selected work on the home page, in display order. */
-export const work: (Project | PrivateWork)[] = [arcana, ...projects];
-export const isPrivateWork = (w: Project | PrivateWork): w is PrivateWork => "status" in w;
 
 export type Experience = {
   role: string;

@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { work, isPrivateWork } from "../data";
+import { projects } from "../data";
 import { casePath } from "../seo";
 
 export default function Work() {
   const [sel, setSel] = useState(0);
-  const cur = work[sel];
-  const key = (w: (typeof work)[number]) => (isPrivateWork(w) ? w.id : w.slug);
+  const cur = projects[sel];
 
   return (
     <section id="work" className="mx-auto max-w-container px-5 pt-24 sm:px-10 sm:pt-32">
@@ -21,10 +20,10 @@ export default function Work() {
 
       <div className="mt-11 flex flex-wrap items-start gap-x-14 gap-y-8">
         <ol className="min-w-0 flex-[1_1_380px] border-t-[1.5px] border-fg">
-          {work.map((p, i) => {
+          {projects.map((p, i) => {
             const on = i === sel;
             return (
-              <li key={key(p)} className="reveal flex items-center gap-3 border-b border-border">
+              <li key={p.slug} className="reveal flex items-center gap-3 border-b border-border">
                 <button
                   type="button"
                   aria-pressed={on}
@@ -36,19 +35,15 @@ export default function Work() {
                     {p.title.split(" — ")[0]}
                   </span>
                 </button>
-                {isPrivateWork(p) ? (
-                  <span className="px-2 py-3 font-mono text-[11px] uppercase tracking-wider text-muted">Private</span>
-                ) : (
-                  <Link to={casePath(p.slug)} aria-label={`${p.title} case study`} className="px-2 py-3 font-mono text-[13px] text-muted hover:text-accent-glow">
-                    <span className="nudge">→</span>
-                  </Link>
-                )}
+                <Link to={casePath(p.slug)} aria-label={`${p.title} case study`} className="px-2 py-3 font-mono text-[13px] text-muted hover:text-accent-glow">
+                  <span className="nudge">→</span>
+                </Link>
               </li>
             );
           })}
         </ol>
 
-        <article key={key(cur)} className="anim-swap flex min-w-0 flex-[999_1_460px] flex-col gap-3.5 rounded-[20px] bg-surface p-7 sm:p-8" aria-live="polite">
+        <article key={cur.slug} className="anim-swap flex min-w-0 flex-[999_1_460px] flex-col gap-3.5 rounded-[20px] bg-surface p-7 sm:p-8" aria-live="polite">
           <p className="font-mono text-[13px] text-accent-glow">{cur.category}</p>
           <h3 className="font-semiwide text-3xl font-black leading-[1.05] tracking-[-0.03em] sm:text-4xl">{cur.title}</h3>
           <p className="text-lg leading-relaxed">{cur.description}</p>
@@ -57,19 +52,18 @@ export default function Work() {
               <li key={t} className="rounded-full border border-border px-3 py-1.5 font-mono text-xs">{t}</li>
             ))}
           </ul>
-          {isPrivateWork(cur) ? (
-            <p className="mt-1.5 inline-flex items-center gap-2 self-start rounded-full border border-border px-4 py-3 font-mono text-[13px] text-muted">
+          {cur.status ? (
+            <p className="inline-flex items-center gap-2 self-start font-mono text-[13px] text-muted">
               <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
               {cur.status}
             </p>
-          ) : (
-            <Link
-              to={casePath(cur.slug)}
-              className="lift mt-1.5 self-start rounded-full bg-accent px-5 py-3.5 font-bold text-[#0B0B0C] hover:text-[#0B0B0C]"
-            >
-              View case study <span className="nudge">→</span>
-            </Link>
-          )}
+          ) : null}
+          <Link
+            to={casePath(cur.slug)}
+            className="lift mt-1.5 self-start rounded-full bg-accent px-5 py-3.5 font-bold text-[#0B0B0C] hover:text-[#0B0B0C]"
+          >
+            View case study <span className="nudge">→</span>
+          </Link>
         </article>
       </div>
     </section>

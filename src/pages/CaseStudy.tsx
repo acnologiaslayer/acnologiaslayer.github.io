@@ -38,6 +38,7 @@ export default function CaseStudy() {
     { label: "Role", value: project.role },
     { label: "Timeline", value: project.timeline },
     { label: "Domain", value: project.category },
+    { label: "Status", value: project.status },
   ].filter((m) => m.value);
 
 
@@ -74,7 +75,7 @@ export default function CaseStudy() {
 
           {/* meta grid */}
           <dl
-            className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border/50 sm:grid-cols-4"
+            className={`mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border/50 ${meta.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}
           >
             {meta.map((m) => (
               <div key={m.label} className="bg-bg px-5 py-5">
