@@ -8,13 +8,13 @@ tags: Guide, AI, LLM
 
 Most LLM traffic I see in real products is boring. Someone asks for a summary, a label, a rewrite, a one-line answer. Sending all of that to the most capable model you can afford is like routing every HTTP request through your slowest, most expensive service because a few of them need it.
 
-By the end of this guide you will have a small Python router that looks at each request, sends easy ones to a cheap model and hard ones to a strong model, falls back automatically when a provider fails, and logs what every call cost. It is about 50 lines, built on the LiteLLM Router, and you can test all of it offline without spending a cent.
+By the end of this guide you will have a small Python router that looks at each request, sends easy ones to a cheap model and hard ones to a strong model, falls back automatically when a provider fails, and logs what every call cost. It is under 100 lines, built on the LiteLLM Router, and you can test all of it offline without spending a cent.
 
 I wrote and ran this against LiteLLM 1.112.1 on Python 3.13. LiteLLM moves fast, so check the version you install.
 
 ## What you need
 
-- Python 3.9 or newer (I used 3.13).
+- Python 3.10 or newer (I used 3.13). The type hints use the `dict | None` syntax.
 - An API key for at least one provider. The examples use OpenAI for both tiers and Anthropic as a backup, but any provider LiteLLM supports works.
 - A virtual environment, so LiteLLM's dependencies stay out of your system Python.
 - Ten minutes and a rough idea of what "hard" means for your traffic.
@@ -31,11 +31,11 @@ pip install litellm
 pip show litellm | head -2
 ```
 
-Export your keys in the shell rather than writing them into code. LiteLLM reads the standard variable names for each provider.
+LiteLLM reads the standard environment variable for each provider. Keep keys out of your code, and out of your shell history too: typing `export OPENAI_API_KEY=...` with the real value puts it in `~/.bash_history`. Read them with a silent prompt instead, or load them from your secret manager. These `read` flags are for bash. zsh uses a different syntax for the prompt.
 
 ```bash
-export OPENAI_API_KEY="your-openai-key"
-export ANTHROPIC_API_KEY="your-anthropic-key"
+read -rs -p "OpenAI key: " OPENAI_API_KEY && echo && export OPENAI_API_KEY
+read -rs -p "Anthropic key: " ANTHROPIC_API_KEY && echo && export ANTHROPIC_API_KEY
 ```
 
 ## Step 2: Define your tiers
@@ -74,42 +74,56 @@ HARD_WORDS = re.compile(
     r"\b(prove|refactor|architect|design|debug|trade-?offs?|step by step|why)\b",
     re.IGNORECASE,
 )
+CODE_FENCE = re.compile(r"```|~~~")
 
 
 def pick_tier(messages: list[dict]) -> str:
-    text = " ".join(
-        m["content"] for m in messages if isinstance(m.get("content"), str)
-    )
+    texts = []
+    for m in messages:
+        content = m.get("content")
+        if isinstance(content, str):
+            texts.append(content)
+        elif isinstance(content, list):
+            for part in content:
+                if part.get("type") == "text":
+                    texts.append(part.get("text", ""))
+                else:
+                    return "strong"
+    text = " ".join(texts)
     if len(text) > 4000:
         return "strong"
-    if "```" in text:
+    if CODE_FENCE.search(text):
         return "strong"
     if HARD_WORDS.search(text):
         return "strong"
     return "cheap"
 ```
 
-Three signals: long inputs, anything with a code block, and wording that usually means reasoning rather than recall. The `isinstance` check skips messages whose content is a list of parts, such as images, so the function does not crash on them.
+Four signals: long inputs, anything with a code block fenced by backticks or tildes, wording that usually means reasoning rather than recall, and any non-text part such as an image. Content can be a plain string or a list of parts, so the function reads the text parts from both shapes. I send anything with an image to the strong tier because a small model may not accept images at all.
 
 Treat the word list as a starting point. Pull a week of real prompts from your logs, run them through `pick_tier`, and read the ones that land on each side. You will find your own words quickly.
 
 ## Step 4: Call through the router and log the cost
 
-Now wrap the call so every request picks a tier, goes through the router and reports its cost:
+Now put every provider call behind one function that logs the tier and cost, and build `ask` on top of it:
 
 ```python
-def ask(messages: list[dict], **kwargs):
-    tier = pick_tier(messages)
+def call(tier: str, messages: list[dict], **kwargs):
     response = router.completion(model=tier, messages=messages, **kwargs)
     try:
-        cost = completion_cost(completion_response=response)
-    except Exception:
-        cost = 0.0
-    print(f"tier={tier} model={response.model} cost=${cost:.6f}")
+        usd = completion_cost(completion_response=response)
+        cost = f"${usd:.6f}" if usd > 0 else "unknown (no price data)"
+    except Exception as exc:
+        cost = f"unknown ({type(exc).__name__})"
+    print(f"tier={tier} model={response.model} cost={cost}")
     return response
+
+
+def ask(messages: list[dict], **kwargs):
+    return call(pick_tier(messages), messages, **kwargs)
 ```
 
-`completion_cost` returns the cost in US dollars as a float, based on LiteLLM's pricing table. It raises if a model has no pricing data, which is why I catch it rather than let a logging line break a user request. Logging both the tier you chose and the model that actually answered matters. When a fallback fires, those two disagree, and that is exactly the event you want to see.
+`completion_cost` returns the cost in US dollars as a float, based on LiteLLM's pricing table. For a model with no pricing data it either raises or, in my testing through the Router in 1.112.1, returns `0.0`. I handle both and log the cost as unknown rather than zero, because an unpriced call reported as free is worse than no number at all. If you run a model that really is free, such as one on your own hardware, expect it to show as unknown. Logging both the tier you chose and the model that actually answered matters. When a fallback fires, those two disagree, and that is exactly the event you want to see.
 
 In a real service, send that line to your normal logs instead of printing it.
 
@@ -121,17 +135,24 @@ Rules decide before the call. Sometimes you only know after. A simple pattern is
 import json
 
 
-def ask_json(messages: list[dict]) -> dict:
-    response = router.completion(model="cheap", messages=messages)
-    text = response.choices[0].message.content or ""
+def parse_object(response) -> dict | None:
     try:
-        return json.loads(text)
+        data = json.loads(response.choices[0].message.content or "")
     except json.JSONDecodeError:
-        response = router.completion(model="strong", messages=messages)
-        return json.loads(response.choices[0].message.content or "")
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def ask_json(messages: list[dict]) -> dict:
+    data = parse_object(call("cheap", messages))
+    if data is None:
+        data = parse_object(call("strong", messages))
+    if data is None:
+        raise ValueError("no tier returned a JSON object")
+    return data
 ```
 
-Only use this where you can verify the result in code. Asking the cheap model whether its own answer is good is not a check.
+Both attempts go through `call`, so the discarded cheap answer still shows up in your cost log. The check also rejects valid JSON that is not an object, such as a bare list or `null`, because callers expecting a dict would break on it. Only use this pattern where you can verify the result in code. Asking the cheap model whether its own answer is good is not a check.
 
 ## Check it works
 
@@ -191,13 +212,13 @@ The last line should read `gpt-5 | answered by the strong tier`. LiteLLM also lo
 
 **Everything goes to the strong tier.** Your rules are too eager. Common culprits are a long system prompt that pushes every request past the length limit, or a word like "why" that appears in casual questions. Measure the length of the user turn only, or tune the word list against real logs.
 
-**`completion_cost` keeps returning 0.0.** The model is probably missing from LiteLLM's pricing table, so the call raised and the `except` caught it. Check the exact model string, or upgrade LiteLLM, since new models are added to the table over time.
+**The log says `cost=unknown`.** The model is probably missing from LiteLLM's pricing table, so `completion_cost` raised or returned zero. Check the exact model string, or upgrade LiteLLM, since new models are added to the table over time.
 
 **A fallback never happens.** Make sure the key in `fallbacks` matches a `model_name` alias exactly, not the provider model string. `{"cheap": ["strong"]}` works. `{"openai/gpt-5-nano": ["strong"]}` does not.
 
 **Authentication errors on the backup provider.** Each provider needs its own key in the environment. The router will happily fall through to a provider you never configured and fail there, so test each tier at least once with a real key before relying on it.
 
-**Requests hang for a long time.** Retries and fallbacks multiply latency. With `num_retries=2` and two fallback hops, a bad outage can mean several slow attempts. Set a per-deployment `timeout` in `litellm_params` for anything user-facing.
+**Requests hang for a long time.** Retries and fallbacks multiply latency. With `num_retries=2` and two fallback hops, a bad outage can mean several slow attempts. Set a per-deployment `timeout` in `litellm_params` for anything user-facing. Also note that the log line covers the response your code received. Retries and fallback hops inside the router are not logged one by one, so treat the log as one line per answer, not one line per attempt.
 
 ## Closing note
 
