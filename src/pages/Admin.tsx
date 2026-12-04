@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { marked } from "marked";
+import { renderMarkdown } from "../content/markdown";
 import { useSeo } from "../useSeo";
 import { adminSeo, articlePath, writingPath } from "../seo";
 import Logo from "../components/Logo";
@@ -317,7 +317,7 @@ function Dashboard({
   };
 
   const previewHtml = useMemo(
-    () => marked.parse(fields.body || "") as string,
+    () => renderMarkdown(fields.body || ""),
     [fields.body]
   );
   const effectiveSlug = slugTouched ? fields.slug : slugify(fields.title);
