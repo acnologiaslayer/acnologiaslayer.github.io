@@ -16,7 +16,17 @@
  *   MODEL          override the model name
  *   DRY_RUN=1      print the article instead of writing a file
  *
- * Usage: node scripts/generate-article.mjs
+ * Usage:
+ *   node scripts/generate-article.mjs                    generate via an LLM API
+ *   node scripts/generate-article.mjs --prompt           print this week's topic
+ *        and the full writing prompt as JSON, write nothing
+ *   node scripts/generate-article.mjs --from-file a.json write an article that
+ *        was written elsewhere (e.g. by the weekly Claude scheduled task)
+ *
+ * --prompt and --from-file pick the topic the same way, so run them on the
+ * same checkout: the ledger entry then matches the topic that was written.
+ * The article JSON has the shape the prompt asks for: title, description,
+ * tags, body.
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -66,7 +76,10 @@ async function existingArticles() {
   for (const f of files) {
     const raw = await readFile(join(ARTICLES_DIR, f), "utf8");
     const fm = frontmatter(raw);
-    out.push({ slug: fm.slug || f.replace(/\.md$/, ""), title: fm.title || "" });
+    out.push({
+      slug: fm.slug || f.replace(/\.md$/, ""),
+      title: fm.title || "",
+    });
   }
   return out;
 }
@@ -81,7 +94,11 @@ async function readLedger() {
   }
 }
 
-const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 function pickTopic(topicsRaw, existing, ledger) {
   // Only lines under the "## Topics" heading are real topics; everything
@@ -185,11 +202,13 @@ async function callGemini(prompt) {
           responseMimeType: "application/json",
         },
       }),
-    }
+    },
   );
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("");
+  const text = data?.candidates?.[0]?.content?.parts
+    ?.map((p) => p.text || "")
+    .join("");
   if (!text) throw new Error("Gemini returned no text");
   return text;
 }
@@ -208,7 +227,8 @@ async function callPollinations(prompt) {
       messages: [
         {
           role: "system",
-          content: "You are a helpful writing assistant. Always reply with a single valid JSON object and nothing else.",
+          content:
+            "You are a helpful writing assistant. Always reply with a single valid JSON object and nothing else.",
         },
         { role: "user", content: prompt },
       ],
@@ -217,12 +237,14 @@ async function callPollinations(prompt) {
       json: true,
     }),
   });
-  if (!res.ok) throw new Error(`Pollinations ${res.status}: ${await res.text()}`);
+  if (!res.ok)
+    throw new Error(`Pollinations ${res.status}: ${await res.text()}`);
   const text = await res.text();
   // The endpoint may return an OpenAI-shaped JSON or raw text; handle both.
   try {
     const data = JSON.parse(text);
-    if (data?.choices?.[0]?.message?.content) return data.choices[0].message.content;
+    if (data?.choices?.[0]?.message?.content)
+      return data.choices[0].message.content;
     return text;
   } catch {
     return text;
@@ -235,7 +257,8 @@ function extractJson(text) {
   const candidate = fenced ? fenced[1] : text;
   const start = candidate.indexOf("{");
   const end = candidate.lastIndexOf("}");
-  if (start === -1 || end === -1) throw new Error("No JSON object in model output");
+  if (start === -1 || end === -1)
+    throw new Error("No JSON object in model output");
   return JSON.parse(candidate.slice(start, end + 1));
 }
 
@@ -256,28 +279,44 @@ async function main() {
   if (!topic) {
     topic =
       "Propose and write about a fresh, specific software-architecture or AI-engineering topic not already covered above";
-    console.log("Backlog exhausted; asking the model for a fresh topic.");
+    console.error("Backlog exhausted; asking the model for a fresh topic.");
   } else {
-    console.log(`Topic: ${topic}`);
+    console.error(`Topic: ${topic}`);
   }
 
   const prompt = buildPrompt(toneGuide, topic, existingTitles);
+
+  const args = process.argv.slice(2);
+  if (args.includes("--prompt")) {
+    console.log(JSON.stringify({ topic, fromBacklog, prompt }, null, 2));
+    return;
+  }
+  const fileIdx = args.indexOf("--from-file");
+  const fromFile = fileIdx >= 0 ? args[fileIdx + 1] : null;
+  if (fileIdx >= 0 && !fromFile) throw new Error("--from-file needs a path");
 
   // Provider chain: prefer a configured key-based provider (best quality),
   // otherwise fall back to the free, no-auth provider. The
   // FREE_ONLY=1 env forces the free provider even if a key is present.
   const providers = [];
-  if (!process.env.FREE_ONLY) {
-    if (process.env.ANTHROPIC_API_KEY)
-      providers.push(["Anthropic", () => callAnthropic(prompt, process.env.MODEL)]);
-    if (process.env.OPENAI_API_KEY)
-      providers.push(["OpenAI", () => callOpenAI(prompt, process.env.MODEL)]);
+  if (fromFile) {
+    providers.push([`file ${fromFile}`, () => readFile(fromFile, "utf8")]);
+  } else {
+    if (!process.env.FREE_ONLY) {
+      if (process.env.ANTHROPIC_API_KEY)
+        providers.push([
+          "Anthropic",
+          () => callAnthropic(prompt, process.env.MODEL),
+        ]);
+      if (process.env.OPENAI_API_KEY)
+        providers.push(["OpenAI", () => callOpenAI(prompt, process.env.MODEL)]);
+    }
+    // Google Gemini: free tier, used whenever a key is present.
+    if (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY)
+      providers.push(["Gemini (free tier)", () => callGemini(prompt)]);
+    // Free, no-auth provider always available as a last resort.
+    providers.push(["Pollinations (free)", () => callPollinations(prompt)]);
   }
-  // Google Gemini: free tier, used whenever a key is present.
-  if (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY)
-    providers.push(["Gemini (free tier)", () => callGemini(prompt)]);
-  // Free, no-auth provider always available as a last resort.
-  providers.push(["Pollinations (free)", () => callPollinations(prompt)]);
 
   let raw = null;
   let article = null;
@@ -315,13 +354,19 @@ async function main() {
 
   const slug = slugify(article.title);
   if (existing.some((a) => a.slug === slug)) {
-    console.log(`Article "${slug}" already exists. Skipping to avoid duplicate.`);
+    console.log(
+      `Article "${slug}" already exists. Skipping to avoid duplicate.`,
+    );
     return;
   }
 
-  const tags = Array.isArray(article.tags) ? article.tags.slice(0, 3) : ["Architecture"];
+  const tags = Array.isArray(article.tags)
+    ? article.tags.slice(0, 3)
+    : ["Architecture"];
   const body = sanitize(String(article.body).trim());
-  const description = sanitize(String(article.description || "").trim()).replace(/"/g, "'");
+  const description = sanitize(
+    String(article.description || "").trim(),
+  ).replace(/"/g, "'");
   const title = String(article.title).trim().replace(/"/g, "'");
 
   const md = `---
