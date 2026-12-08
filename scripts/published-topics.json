@@ -33,5 +33,6 @@
   "Secrets management done properly": "secrets-management-done-properly",
   "Designing for cloud cost from the start": "designing-for-cloud-cost-from-the-start",
   "A cheap model router: send each request to the right LLM": "build-a-cheap-llm-router-with-litellm-in-python",
-  "Manage your dotfiles with Git and GNU Stow": "manage-your-dotfiles-with-git-and-gnu-stow"
+  "Manage your dotfiles with Git and GNU Stow": "manage-your-dotfiles-with-git-and-gnu-stow",
+  "Designing reliable, secure webhook delivery for API consumers": "designing-webhooks-consumers-can-actually-trust"
 }
