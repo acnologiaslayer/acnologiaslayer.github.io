@@ -180,11 +180,11 @@ export default function CaseStudy() {
               />
             </Link>
           </div>
-          <Magnetic strength={0.4}>
+          <Magnetic strength={0.4} className="shrink-0 self-start sm:self-auto">
             <Link
               to="/#contact"
               data-cursor="Say hi"
-              className="rounded-full bg-fg px-7 py-3.5 text-sm font-semibold text-bg transition-transform duration-200 active:scale-[0.97]"
+              className="inline-block whitespace-nowrap rounded-full bg-fg px-7 py-3.5 text-sm font-semibold text-bg transition-transform duration-200 active:scale-[0.97]"
             >
               Start a project
             </Link>
