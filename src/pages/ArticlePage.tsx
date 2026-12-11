@@ -128,11 +128,11 @@ function ArticleView({ slug }: { slug: string | undefined }) {
               <IconArrowUpRight size={22} className="transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
           </div>
-          <Magnetic strength={0.4}>
+          <Magnetic strength={0.4} className="shrink-0 self-start sm:self-auto">
             <Link
               to="/#contact"
               data-cursor="Say hi"
-              className="shrink-0 rounded-full bg-fg px-7 py-3.5 text-sm font-semibold text-bg transition-transform duration-200 active:scale-[0.97]"
+              className="inline-block whitespace-nowrap rounded-full bg-fg px-7 py-3.5 text-sm font-semibold text-bg transition-transform duration-200 active:scale-[0.97]"
             >
               Work with me
             </Link>
