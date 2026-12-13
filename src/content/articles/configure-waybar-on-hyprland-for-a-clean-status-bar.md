@@ -91,6 +91,7 @@ Create `~/.config/waybar/config.jsonc`. The format is JSON with comments allowed
   "custom/dotfiles": {
     "exec": "$HOME/.config/waybar/scripts/dotfiles-status.sh",
     "return-type": "json",
+    "hide-empty-text": true,
     "interval": 60,
     "signal": 8,
     "on-click": "pkill -RTMIN+8 waybar"
@@ -164,17 +165,21 @@ Save this as `~/.config/waybar/scripts/dotfiles-status.sh`:
 repo="${DOTFILES_DIR:-$HOME/dotfiles}"
 
 if ! git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  printf '{"text": "", "tooltip": "No git repo at %s"}\n' "$repo"
+  echo '{"text": "", "tooltip": "No dotfiles repo found"}'
   exit 0
 fi
 
-count=$(git -C "$repo" status --porcelain | wc -l)
+if ! changes=$(git -C "$repo" status --porcelain 2>/dev/null); then
+  echo '{"text": "dots ?", "tooltip": "git status failed", "class": "error"}'
+  exit 0
+fi
 
-if [ "$count" -eq 0 ]; then
-  printf '{"text": "dots ok", "tooltip": "%s is clean", "class": "clean"}\n' "$repo"
+if [ -z "$changes" ]; then
+  echo '{"text": "dots ok", "tooltip": "Dotfiles repo is clean", "class": "clean"}'
 else
-  printf '{"text": "dots %s", "tooltip": "%s uncommitted change(s) in %s", "class": "dirty"}\n' \
-    "$count" "$count" "$repo"
+  count=$(printf '%s\n' "$changes" | wc -l)
+  printf '{"text": "dots %d", "tooltip": "%d uncommitted change(s)", "class": "dirty"}\n' \
+    "$count" "$count"
 fi
 ```
 
@@ -185,7 +190,7 @@ chmod +x ~/.config/waybar/scripts/dotfiles-status.sh
 ~/.config/waybar/scripts/dotfiles-status.sh
 ```
 
-When there is no repo, the script prints an empty `text`, and Waybar hides a module whose output is empty. The `class` value becomes a CSS class, which the stylesheet uses to colour the dirty state.
+When there is no repo, the script prints an empty `text`, and `hide-empty-text` hides the module instead of leaving an empty gap. If `git status` itself fails, it shows `dots ?` rather than pretending the repo is clean. The `class` value becomes a CSS class, which the stylesheet uses to colour the dirty and error states. The script never puts the repo path into the JSON, so an unusual directory name cannot break the output.
 
 The module polls every 60 seconds. The `signal` option lets you refresh it on demand: Waybar re-runs the script when it receives `SIGRTMIN+8`. Clicking the module sends that signal, and you can send it from a Git hook or a keybind too.
 
@@ -246,7 +251,8 @@ window#waybar {
 
 #cpu.critical,
 #memory.critical,
-#battery.critical:not(.charging) {
+#battery.critical:not(.charging),
+#custom-dotfiles.error {
   color: #bf616a;
 }
 
@@ -296,7 +302,7 @@ For styling work, `env GTK_DEBUG=interactive waybar` opens the GTK inspector, wh
 
 **The active workspace is not highlighted.** Sway themes use `#workspaces button.focused`. On Hyprland the class is `.active`.
 
-**The dots module never shows.** Make sure the script is executable and prints valid JSON when you run it by hand. If it prints an empty `text`, Waybar hides the module by design, which usually means `~/dotfiles` is not a Git repo. Set `DOTFILES_DIR` in your environment if your repo lives elsewhere.
+**The dots module never shows.** Make sure the script is executable and prints valid JSON when you run it by hand. If it prints an empty `text`, the module is hidden by design, which usually means `~/dotfiles` is not a Git repo. If it shows `dots ?`, run `git -C ~/dotfiles status` yourself to see the error. Set `DOTFILES_DIR` in your environment if your repo lives elsewhere.
 
 **Two bars stacked on top of each other.** Waybar was started twice, usually once from your autostart and once by hand. Run `pkill -x waybar` and start one copy.
 
