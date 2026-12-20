@@ -16,6 +16,7 @@ I wrote and tested this against Starship 1.28.1, zsh 5.9, zsh-autosuggestions 0.
 
 - A Linux machine with zsh 5.x. Check with `zsh --version`.
 - `git`, since the prompt reads Git state.
+- `curl`, if you use Starship's install script. It is not always present on minimal installs, so add it with `sudo apt install curl` or `sudo pacman -S curl`.
 - A terminal that renders Unicode. Starship's own docs list a Nerd Font as a prerequisite, because many modules and presets use Nerd Font icons. The config in this guide sticks to plain Unicode, so a Nerd Font is optional here, but install one if you want icons later.
 - About fifteen minutes.
 
@@ -66,7 +67,7 @@ sudo apt install starship
 cargo install starship --locked
 ```
 
-On older Ubuntu releases there is no `starship` package, so use the script or Cargo. I built 1.28.1 with Cargo for this guide and it took about five minutes. Confirm the install:
+On Ubuntu releases older than 25.04 there is no `starship` package, so use the script, or Cargo if you prefer not to pipe a script into your shell. I built 1.28.1 with Cargo for this guide and it took about five minutes. Confirm the install:
 
 ```bash
 starship --version
@@ -82,11 +83,14 @@ This changes the shell for your user account, not just this terminal. Log out an
 
 ## Step 4: Write a short .zshrc
 
-If you already have a `~/.zshrc`, back it up before you replace it:
+If you already have a `~/.zshrc`, back it up before you replace it. A timestamp in the name means an older backup never gets overwritten:
 
 ```bash
-cp ~/.zshrc ~/.zshrc.bak 2>/dev/null
+backup=~/.zshrc.bak.$(date +%Y%m%d-%H%M%S)
+[ -f ~/.zshrc ] && cp ~/.zshrc "$backup" && echo "Saved $backup"
 ```
+
+If you have an existing `.zshrc` and you do not see the `Saved` line, the copy failed. Stop and fix that before you write anything new.
 
 Now write the new one. Adjust the two `source` paths to the ones you found in step 1.
 
