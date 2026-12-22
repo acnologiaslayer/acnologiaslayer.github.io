@@ -37,5 +37,6 @@
   "Designing reliable, secure webhook delivery for API consumers": "designing-webhooks-consumers-can-actually-trust",
   "Configure Waybar for a clean, useful status bar": "configure-waybar-on-hyprland-for-a-clean-status-bar",
   "Designing APIs for long-running jobs with the asynchronous request-reply pattern": "long-running-jobs-behind-an-api-done-properly",
-  "A fast, good-looking shell with zsh and Starship": "a-fast-good-looking-zsh-prompt-with-starship"
+  "A fast, good-looking shell with zsh and Starship": "a-fast-good-looking-zsh-prompt-with-starship",
+  "Writing architecture decision records that stay useful": "architecture-decision-records-people-actually-read"
 }
