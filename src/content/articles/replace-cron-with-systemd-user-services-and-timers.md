@@ -20,7 +20,7 @@ I wrote this against the systemd 263 manual pages and checked the commands, flag
 
 ## 1. Write the script the timer will run
 
-Keep the job itself in a plain script. It is easier to test by hand and the unit files stay short. My example archives a `~/notes` directory into `~/backups`, one file per day.
+Keep the job itself in a plain script. It is easier to test by hand and the unit files stay short. My example archives a `~/notes` directory into `~/backups`, one file per day. If you want to follow along exactly, create `~/notes` and put a file in it, or change `src` to a directory you already have.
 
 ```bash
 mkdir -p ~/.local/bin
@@ -30,17 +30,34 @@ nano ~/.local/bin/notes-backup
 ```sh
 #!/bin/sh
 set -eu
+umask 077
 
+src="$HOME/notes"
 dest="$HOME/backups"
+
+if [ ! -d "$src" ]; then
+    echo "nothing to back up: $src does not exist" >&2
+    exit 1
+fi
+
 mkdir -p "$dest"
-tar -czf "$dest/notes-$(date +%F).tar.gz" -C "$HOME" notes
-echo "backed up notes to $dest"
+tmp=$(mktemp "$dest/.notes-XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+
+tar -czf "$tmp" -C "$(dirname "$src")" "$(basename "$src")"
+mv "$tmp" "$dest/notes-$(date +%F).tar.gz"
+echo "backed up $src to $dest"
+
+# Retention: delete archives older than 30 days. This removes files.
+find "$dest" -maxdepth 1 -name 'notes-*.tar.gz' -mtime +30 -delete
 ```
 
 ```bash
 chmod +x ~/.local/bin/notes-backup
 ~/.local/bin/notes-backup
 ```
+
+A few choices in the script are deliberate. `umask 077` makes a newly created backup directory and every archive readable only by you. `tar` writes to a temporary file created by `mktemp`, and only a complete archive is renamed into place, so a failed or interrupted run never leaves a half-written file where the good backup should be. The last line is a retention policy. **Warning: that `find ... -delete` line permanently removes archives older than 30 days.** Change the number to suit you, and run the `find` command without `-delete` first to see what it would remove.
 
 Run it once by hand before you schedule anything. If it fails here, it will fail under systemd too, just less visibly.
 
@@ -59,7 +76,7 @@ Description=Back up my notes directory
 
 [Service]
 Type=oneshot
-Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=%h/.local/bin/notes-backup
 ```
 
@@ -139,7 +156,11 @@ loginctl enable-linger
 loginctl show-user "$USER" --property=Linger
 ```
 
-With no argument, `enable-linger` applies to the user of the current session. Enabling it for a different user typically needs administrator rights, which is the one root step I mentioned. To undo it, run `loginctl disable-linger`. Bear in mind that lingering also keeps your other user services running all the time, so only turn it on where you need it.
+With no argument, `enable-linger` applies to the user of the current session. Upstream systemd's default polkit policy lets you enable lingering for yourself, but distributions and administrators can tighten that. If the command is refused, or you are setting it for another account, ask an administrator to run it. This is the one root step I mentioned.
+
+```bash
+sudo loginctl enable-linger "$USER"
+``` To undo it, run `loginctl disable-linger`. Bear in mind that lingering also keeps your other user services running all the time, so only turn it on where you need it.
 
 ## Check it works
 
@@ -182,7 +203,7 @@ That runs the script once, 30 seconds from now, and the transient units disappea
 
 **A run was missed while the machine was off.** Make sure `Persistent=true` is in the `[Timer]` section, not `[Unit]`, and that you reloaded after adding it. `systemd-analyze --user verify` will flag it if it is in the wrong section.
 
-**The timer fires at a slightly odd time.** That is `AccuracySec=` and `RandomizedDelaySec=` doing their job. Set `AccuracySec=1s` if you really need tighter timing.
+**The timer fires at a slightly odd time.** That is `AccuracySec=` and `RandomizedDelaySec=` doing their job. If you need tighter timing, set `AccuracySec=1s` and also remove `RandomizedDelaySec=` or lower it, otherwise the random delay of up to ten minutes still applies.
 
 ## Where to take it next
 
