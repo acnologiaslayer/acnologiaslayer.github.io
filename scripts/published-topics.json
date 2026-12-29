@@ -39,5 +39,6 @@
   "Designing APIs for long-running jobs with the asynchronous request-reply pattern": "long-running-jobs-behind-an-api-done-properly",
   "A fast, good-looking shell with zsh and Starship": "a-fast-good-looking-zsh-prompt-with-starship",
   "Writing architecture decision records that stay useful": "architecture-decision-records-people-actually-read",
-  "systemd user services and timers instead of cron": "replace-cron-with-systemd-user-services-and-timers"
+  "systemd user services and timers instead of cron": "replace-cron-with-systemd-user-services-and-timers",
+  "Cell-based architecture to contain the blast radius of failures": "cell-based-architecture-to-contain-the-blast-radius"
 }
