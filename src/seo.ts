@@ -58,13 +58,13 @@ function breadcrumbs(items: { name: string; url: string }[]): JsonLd {
 
 export function homeSeo(): SeoInput {
   return {
-    title: "Mahir Musleh — Senior Solution Architect & Engineering Lead",
+    title: "Mahir Musleh — Senior Solution Architect | Backend, Cloud & AI",
     description:
-      "Mahir Musleh, Senior Solution Architect and engineering lead in Dhaka. 12+ years designing backend, cloud and AI systems and leading teams that ship them.",
+      "Senior Solution Architect with 12+ years building scalable backend systems, cloud infrastructure and AI platforms. Available for select projects and roles.",
     canonical: `${SITE_URL}/`,
     ogType: "website",
     extraHead: [
-      `<meta name="keywords" content="Mahir Musleh, Solution Architect, Software Architect, Senior Solution Architect, Technical Lead, Tech Lead, Engineering Lead, Engineering Manager, System Design, Backend Architecture, Cloud Architecture, AI Systems, LLM, Dhaka, Bangladesh" />`,
+      `<meta name="keywords" content="Mahir Musleh, Solution Architect, Software Architect, Backend Engineer, AI Engineer, LLM, LangChain, NestJS, System Architecture, Senior Solution Architect, Backend Architecture, Cloud Architecture, AI Systems, Cloud, DevOps, Kubernetes, Technical Lead, Engineering Manager, Dhaka, Bangladesh, hire developer, freelance architect" />`,
       `<!-- Search engine verification: uncomment and paste the token from each console.`,
       `<meta name="google-site-verification" content="GOOGLE_SEARCH_CONSOLE_TOKEN" />`,
       `<meta name="msvalidate.01" content="BING_WEBMASTER_TOKEN" />`,
@@ -79,7 +79,7 @@ export function homeSeo(): SeoInput {
           "@type": "ProfilePage",
           "@id": `${SITE_URL}/#profile`,
           url: `${SITE_URL}/`,
-          name: "Mahir Musleh — Senior Solution Architect & Engineering Lead",
+          name: "Mahir Musleh — Senior Solution Architect | Backend, Cloud & AI",
           mainEntity: { "@id": PERSON_ID },
           isPartOf: { "@id": WEBSITE_ID },
           inLanguage: "en",
@@ -94,7 +94,7 @@ export function homeSeo(): SeoInput {
           jobTitle: "Senior Solution Architect",
           email: "mailto:arc.mahir@gmail.com",
           description:
-            "Senior Solution Architect and engineering lead with 12+ years designing backend, cloud and AI/LLM systems and leading the teams that build them.",
+            "Senior Solution Architect with 12+ years building scalable backend systems, cloud infrastructure and AI/LLM platforms.",
           hasOccupation: [
             { "@type": "Occupation", name: "Senior Solution Architect", occupationLocation: { "@type": "City", name: "Dhaka" } },
             { "@type": "Occupation", name: "Software Architect" },
