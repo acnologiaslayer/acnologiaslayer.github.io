@@ -52,17 +52,18 @@ export type Project = {
 /** Old case-study slugs that now live elsewhere: prerendered as redirect stubs. */
 export const caseStudyRedirects: Record<string, string> = {
   "arccode-agent-harness": "thaum-agent-harness",
+  arcana: "thronos",
 };
 
 export const projects: Project[] = [
   {
-    slug: "arcana",
-    title: "Arcana — Operating System for a Solo Business",
+    slug: "thronos",
+    title: "ThronOS — Operating System for a Solo Business",
     category: "AI / Agent Platform",
     year: "2026",
     description:
       "A personal operating system for running a one-person business as the board of a small company staffed by AI agents. Notes, tasks, money, growth and the agents' work live in one app.",
-    tags: ["AI Agents", "TypeScript", "Next.js", "Postgres", "Rust"],
+    tags: ["AI Agents", "Go", "Rust", "SQLite"],
     accent: "#FF4F00",
     role: "Founder, sole author",
     timeline: "2026",
@@ -78,8 +79,8 @@ export const projects: Project[] = [
       "Notes are indexed for search by meaning, read-only, so the system never rewrites my own writing.",
     ],
     outcomes: [
-      "All 13 agent connectors work, with sandboxed and remote (SSH) run targets.",
-      "A native agent runner written in Rust is in progress.",
+      "Rebuilt from the ground up in Go and Rust: two small programs and one database file, idling under 50 MB of memory where the first version needed 470 MB.",
+      "Agents run in sandboxes, containers or on remote machines over SSH, through a native runner that masks secrets and enforces limits.",
     ],
   },
   {
