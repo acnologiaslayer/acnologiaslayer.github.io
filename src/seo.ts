@@ -58,13 +58,13 @@ function breadcrumbs(items: { name: string; url: string }[]): JsonLd {
 
 export function homeSeo(): SeoInput {
   return {
-    title: "Mahir Musleh — Senior Solution Architect | Backend, Cloud & AI",
+    title: "Mahir Musleh — Senior Solution Architect & Engineering Lead",
     description:
-      "Mahir Musleh is a Senior Solution Architect with 12+ years building scalable backend systems, cloud infrastructure and AI/LLM platforms. Available for select projects and roles.",
+      "Mahir Musleh, Senior Solution Architect and engineering lead in Dhaka. 12+ years designing backend, cloud and AI systems and leading teams that ship them.",
     canonical: `${SITE_URL}/`,
     ogType: "website",
     extraHead: [
-      `<meta name="keywords" content="Mahir Musleh, Solution Architect, Software Architect, Backend Engineer, AI Engineer, LLM, LangChain, NestJS, System Architecture, Cloud, DevOps, Kubernetes, Dhaka, Bangladesh, hire developer, freelance architect" />`,
+      `<meta name="keywords" content="Mahir Musleh, Solution Architect, Software Architect, Senior Solution Architect, Technical Lead, Tech Lead, Engineering Lead, Engineering Manager, System Design, Backend Architecture, Cloud Architecture, AI Systems, LLM, Dhaka, Bangladesh" />`,
       `<!-- Search engine verification: uncomment and paste the token from each console.`,
       `<meta name="google-site-verification" content="GOOGLE_SEARCH_CONSOLE_TOKEN" />`,
       `<meta name="msvalidate.01" content="BING_WEBMASTER_TOKEN" />`,
@@ -74,16 +74,33 @@ export function homeSeo(): SeoInput {
       "@context": "https://schema.org",
       "@graph": [
         {
+          // The home page is Mahir's profile page: tells search engines that
+          // this page is about the person, for name and title searches.
+          "@type": "ProfilePage",
+          "@id": `${SITE_URL}/#profile`,
+          url: `${SITE_URL}/`,
+          name: "Mahir Musleh — Senior Solution Architect & Engineering Lead",
+          mainEntity: { "@id": PERSON_ID },
+          isPartOf: { "@id": WEBSITE_ID },
+          inLanguage: "en",
+        },
+        {
           "@type": "Person",
           "@id": PERSON_ID,
           name: "Md. Mahir Musleh",
-          alternateName: "Mahir Musleh",
+          alternateName: ["Mahir Musleh", "Md Mahir Musleh", "arcma"],
           url: `${SITE_URL}/`,
           image: OG_IMAGE_DEFAULT,
           jobTitle: "Senior Solution Architect",
           email: "mailto:arc.mahir@gmail.com",
           description:
-            "Senior Solution Architect with 12+ years building scalable backend systems, cloud infrastructure and AI/LLM platforms.",
+            "Senior Solution Architect and engineering lead with 12+ years designing backend, cloud and AI/LLM systems and leading the teams that build them.",
+          hasOccupation: [
+            { "@type": "Occupation", name: "Senior Solution Architect", occupationLocation: { "@type": "City", name: "Dhaka" } },
+            { "@type": "Occupation", name: "Software Architect" },
+            { "@type": "Occupation", name: "Technical Lead" },
+            { "@type": "Occupation", name: "Engineering Manager" },
+          ],
           worksFor: { "@type": "Organization", name: "Intelligent Machines" },
           address: {
             "@type": "PostalAddress",
@@ -94,6 +111,12 @@ export function homeSeo(): SeoInput {
           knowsAbout: [
             "Solution Architecture",
             "Software Architecture",
+            "Enterprise Architecture",
+            "System Design",
+            "Distributed Systems",
+            "Technical Leadership",
+            "Engineering Management",
+            "Team Leadership",
             "Backend Engineering",
             "API Design",
             "Artificial Intelligence",
