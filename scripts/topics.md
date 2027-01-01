@@ -44,16 +44,3 @@ Designing tools for LLM agents
 Canary releases and progressive delivery
 Secrets management done properly
 Designing for cloud cost from the start
-
-How I run architecture reviews that teams don't dread
-From senior engineer to tech lead: what actually changes
-Writing technical design docs that get decisions made
-Growing an engineering team from a handful of people to dozens
-Running 1:1s that actually help engineers grow
-Engineering metrics that don't get gamed: DORA in practice
-Estimating large software projects without lying to anyone
-Hiring senior engineers: what I look for in a system design interview
-Aligning engineering and business goals as a solution architect
-Build vs buy: a framework for architecture decisions
-How to lead an incident and run a blameless postmortem
-Migrating a monolith to services without stopping delivery
