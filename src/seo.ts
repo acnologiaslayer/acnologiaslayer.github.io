@@ -64,7 +64,7 @@ export function homeSeo(): SeoInput {
     canonical: `${SITE_URL}/`,
     ogType: "website",
     extraHead: [
-      `<meta name="keywords" content="Mahir Musleh, Solution Architect, Software Architect, Backend Engineer, AI Engineer, LLM, LangChain, NestJS, System Architecture, Cloud, DevOps, Kubernetes, Technical Lead, Engineering Manager, Dhaka, Bangladesh, hire developer, freelance architect" />`,
+      `<meta name="keywords" content="Mahir Musleh, Solution Architect, Software Architect, Backend Engineer, AI Engineer, LLM, LangChain, NestJS, System Architecture, Senior Solution Architect, Backend Architecture, Cloud Architecture, AI Systems, Cloud, DevOps, Kubernetes, Technical Lead, Engineering Manager, Dhaka, Bangladesh, hire developer, freelance architect" />`,
       `<!-- Search engine verification: uncomment and paste the token from each console.`,
       `<meta name="google-site-verification" content="GOOGLE_SEARCH_CONSOLE_TOKEN" />`,
       `<meta name="msvalidate.01" content="BING_WEBMASTER_TOKEN" />`,
